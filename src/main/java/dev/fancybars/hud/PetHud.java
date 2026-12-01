@@ -802,7 +802,7 @@ public final class PetHud {
 		id = FancyBarsMod.id("hud/pet_arc_" + arcCounter++);
 		DynamicTexture texture = new DynamicTexture(() -> "SkyblockGuiUtils pet XP ring", image);
 		Minecraft.getInstance().getTextureManager().register(id, texture);
-		texture.upload();
+		dev.fancybars.util.gui.GpuUpload.upload(texture);
 		ARCS.put(key, id);
 		if (ARCS.size() > 64) {
 			var it = ARCS.entrySet().iterator();

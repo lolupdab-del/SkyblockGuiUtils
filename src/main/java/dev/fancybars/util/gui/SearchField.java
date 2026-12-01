@@ -28,6 +28,8 @@ public class SearchField extends AbstractWidget {
 	private final Component placeholder;
 	private float hover = 0;
 	private long lastFrame = Util.getMillis();
+	/** While this says so, the box is drawn like Minecraft's own text field (from your resource pack). */
+	private java.util.function.BooleanSupplier vanillaLook = () -> false;
 
 	public SearchField(int width, int height, String initial, Component placeholder, Consumer<String> onChange) {
 		super(0, 0, width, height, placeholder);
@@ -41,6 +43,12 @@ public class SearchField extends AbstractWidget {
 		return this;
 	}
 
+	/** Draws the box like Minecraft's own text field while {@code when} is true. */
+	public SearchField vanillaLook(java.util.function.BooleanSupplier when) {
+		this.vanillaLook = when;
+		return this;
+	}
+
 	public String getText() {
 		return text;
 	}
@@ -50,6 +58,10 @@ public class SearchField extends AbstractWidget {
 		boolean focused = isFocused();
 		hover = Theme.approach(hover, isHovered() || focused ? 1 : 0, 8, lastFrame);
 		lastFrame = Util.getMillis();
+		if (vanillaLook.getAsBoolean()) {
+			renderVanilla(graphics, mouseX, mouseY, focused);
+			return;
+		}
 		Font font = Theme.font();
 
 		int border = focused ? Theme.ACCENT : Theme.lerpColor(Theme.CARD_BORDER, Theme.SELECTED_BORDER, hover);
@@ -76,6 +88,33 @@ public class SearchField extends AbstractWidget {
 		graphics.disableScissor();
 		if (!text.isEmpty()) {
 			Theme.centeredInBox(graphics, font, Component.literal("✕"), getRight() - 9, getY(), getHeight(), isClearHovered(mouseX, mouseY) ? Theme.TEXT : Theme.TEXT_MUTED);
+		}
+		if (isHovered()) graphics.requestCursor(isClearHovered(mouseX, mouseY) ? CursorTypes.POINTING_HAND : CursorTypes.IBEAM);
+	}
+
+	private static final net.minecraft.resources.Identifier FIELD = net.minecraft.resources.Identifier.withDefaultNamespace("widget/text_field");
+	private static final net.minecraft.resources.Identifier FIELD_FOCUSED = net.minecraft.resources.Identifier.withDefaultNamespace("widget/text_field_highlighted");
+
+	/** Minecraft's text field look: its sprite, its font and colours. */
+	private void renderVanilla(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean focused) {
+		Font font = Minecraft.getInstance().font;
+		graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, focused ? FIELD_FOCUSED : FIELD, getX(), getY(), getWidth(), getHeight());
+		int textX = getX() + 4;
+		int textY = getY() + (getHeight() - 8) / 2;
+		int room = getWidth() - 8 - (text.isEmpty() ? 0 : 10);
+		graphics.enableScissor(getX() + 2, getY(), textX + room, getBottom());
+		if (text.isEmpty() && !focused) {
+			graphics.text(font, Component.literal(placeholder.getString()), textX, textY, 0xFF707070, true);
+		} else {
+			int textW = font.width(text);
+			int shift = focused ? Math.max(0, textW + 6 - room) : 0;
+			graphics.text(font, Component.literal(text), textX - shift, textY, 0xFFE0E0E0, true);
+			if (focused && (Util.getMillis() / 500) % 2 == 0) graphics.text(font, Component.literal("_"), textX - shift + textW, textY, 0xFFD0D0D0, true);
+		}
+		graphics.disableScissor();
+		if (!text.isEmpty()) {
+			boolean over = isClearHovered(mouseX, mouseY);
+			graphics.text(font, Component.literal("2715"), getRight() - 11, textY, over ? 0xFFFFFFFF : 0xFFA0A0A0, true);
 		}
 		if (isHovered()) graphics.requestCursor(isClearHovered(mouseX, mouseY) ? CursorTypes.POINTING_HAND : CursorTypes.IBEAM);
 	}

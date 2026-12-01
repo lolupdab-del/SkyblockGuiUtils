@@ -79,6 +79,10 @@ public class FancyBarsConfig {
 	public int etherwarpColor = 0x55FF55;
 	public int etherwarpInvalidColor = 0xFF5555;
 	public float etherwarpLineWidth = 2.5f;
+	/** Sound played when you etherwarp: "" Hypixel's own, a preset key, "osu", or "file:<name>" from the sounds folder. */
+	public String etherwarpSound = "";
+	public float etherwarpSoundVolume = 1;
+	public float etherwarpSoundPitch = 1;
 	/** 0 outline, 1 filled, 2 outline + fill. */
 	public int etherwarpStyle = 0;
 	public float etherwarpFillOpacity = 0.3f;
@@ -148,6 +152,8 @@ public class FancyBarsConfig {
 	public boolean equipmentDisplayEnabled = true;
 	/** Particle Hider: no particles at all. */
 	public boolean hideParticles = false;
+	/** Fullbright: everything lit as if in full light. */
+	public boolean fullbright = false;
 	/** Draw your first-person arm even while invisible (Sorrow armor). */
 	public boolean showArmWhileInvisible = true;
 	/** Worn Gemstone Gauntlet: worn over your fist in first person instead of held. */
@@ -222,6 +228,9 @@ public class FancyBarsConfig {
 	public int enchantMaxCustom1 = 0xFF5555;
 	public int enchantMaxCustom2 = 0xFFAA00;
 	public int enchantMaxCustom3 = 0xFFFF55;
+	/** Enchants one level below max: a solid colour (gold by default). */
+	public boolean enchantBelowMax = true;
+	public int enchantBelowMaxColor = 0xFFAA00;
 	/** Ultimate enchants (any level): same choices, solid pink by default. */
 	public int enchantUltStyle = 2;
 	public int enchantUltColor = 0xFF55FF;
@@ -487,7 +496,7 @@ public class FancyBarsConfig {
 	public int storageSwitchDelay = 400;
 	/** Draw the Storage Overlay like Minecraft's own chests instead of SkyblockGuiUtils's dark theme. */
 	public boolean storageVanillaStyle = false;
-	/** 0 SkyblockGuiUtils, 1 your resource pack, 2 Dark Glass (-1 = not chosen yet: taken from the old Vanilla Style toggle). */
+	/** 0 SkyblockGuiUtils, 1 your resource pack (-1 = not chosen yet: taken from the old Vanilla Style toggle). */
 	public int storageStyle = -1;
 	/** Time left in the song on the Now Playing HUD: 0 off, 1 bottom left, 2 bottom right. */
 	public int spotifyHudTime = 0;
@@ -760,6 +769,29 @@ public class FancyBarsConfig {
 
 	public float perfScale = 1;
 
+	public boolean clockEnabled = false;
+
+	/** 24-hour time instead of 12-hour (AM / PM). */
+	public boolean clock24h = false;
+
+	public boolean clockSeconds = false;
+
+	public boolean clockShowDate = false;
+
+	public boolean clockBackground = true;
+
+	public int clockBackgroundColor = 0x0E0F12;
+
+	public float clockBackgroundOpacity = 0.88f;
+
+	public int clockTextColor = 0xECECF1;
+
+	public float clockX = -1;
+
+	public float clockY = -1;
+
+	public float clockScale = 1;
+
 	/** Don't count licks while holding the Dungeonbreaker. */
 	public boolean wallLickerIgnoreDungeonbreaker = true;
 
@@ -793,6 +825,37 @@ public class FancyBarsConfig {
 	public float bestiaryScale = 1;
 	/** Forge Tracker: what's in the Forge and how long until it's done, plus a chat message when it is. */
 	public boolean forgeTrackerEnabled = true;
+	/** Forge Cost: ingredient cost, result value and profit next to the Forge's Confirm Process menu. */
+	public boolean forgeCost = true;
+	public boolean forgeCostBackground = true;
+	/** Pickaxe Ability timer: a small bar under the crosshair that turns green when your pickaxe ability is ready. */
+	public boolean pickaxeAbilityTimer = true;
+	public boolean pickaxeBarVertical = false;
+	/** Where the bar sits (fractions of the screen); -1 is just under the crosshair. */
+	public float pickaxeBarX = -1;
+	public float pickaxeBarY = -1;
+	public float pickaxeBarScale = 1;
+	/** Pickaxe ability cooldowns measured in game (they depend on your Heart of the Mountain), in seconds. */
+	public java.util.Map<String, Integer> pickaxeCooldowns = new java.util.HashMap<>();
+	/** Where the pinned recipe list sits in your inventory (fractions of the screen); -1 is next to the inventory. */
+	public float forgePinnedX = -1;
+	public float forgePinnedY = -1;
+	/** The Forge recipe pinned from the Forge Cost panel: its materials show in your inventory. Null when nothing is pinned. */
+	public @org.jspecify.annotations.Nullable PinnedRecipe forgePinned = null;
+
+	public static class PinnedRecipe {
+		public String name = "";
+		public long coins;
+		public java.util.List<PinnedItem> items = new java.util.ArrayList<>();
+	}
+
+	public static class PinnedItem {
+		public String id = "";
+		public String name = "";
+		public int count;
+		public boolean bazaar;
+	}
+
 	public boolean forgeTrackerBackground = false;
 	public boolean forgeNotify = true;
 	public float forgeTrackerX = -1;
@@ -938,6 +1001,8 @@ public class FancyBarsConfig {
 			if (instance.commissionsScale <= 0) instance.commissionsScale = 1;
 			if (instance.wallLickerScale <= 0) instance.wallLickerScale = 1;
 			if (instance.perfScale <= 0) instance.perfScale = 1;
+			if (instance.clockScale <= 0) instance.clockScale = 1;
+			if (instance.etherwarpSound == null) instance.etherwarpSound = "";
 			if (instance.cape == null) instance.cape = "migrator";
 			if (instance.screenImages == null) instance.screenImages = new java.util.HashMap<>();
 			if (instance.chatFilters == null) instance.chatFilters = new java.util.HashSet<>();
@@ -963,6 +1028,8 @@ public class FancyBarsConfig {
 			if (instance.glowingDroppedItemsRange <= 0) instance.glowingDroppedItemsRange = 24;
 			if (instance.panelOpacity <= 0) instance.panelOpacity = 1;
 			if (instance.storageStyle < 0) instance.storageStyle = instance.storageVanillaStyle ? 1 : 0;
+			// Dark Glass (2) was removed: your resource pack's look is the closest
+			if (instance.storageStyle > 1) instance.storageStyle = 1;
 			if (instance.petStyleVersion < 1) {
 				// match SkyHanni's pet display out of the box
 				instance.petBackground = false;

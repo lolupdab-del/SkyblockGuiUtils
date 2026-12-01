@@ -38,7 +38,10 @@ public final class MaxEnchantChroma {
 	private MaxEnchantChroma() {}
 
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+		// run after other mods' tooltip changes, so the colours aren't overwritten
+		net.minecraft.resources.Identifier late = FancyBarsMod.id("enchant_colours_late");
+		ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, late);
+		ItemTooltipCallback.EVENT.register(late, (stack, context, type, lines) -> {
 			try {
 				long perf = dev.fancybars.util.Perf.begin();
 				apply(stack, lines);
@@ -82,8 +85,10 @@ public final class MaxEnchantChroma {
 			if (info == null) continue;
 			int level = ench.getIntOr(key, 0);
 			boolean ultimate = id.startsWith("ultimate_");
-			if (!ultimate && level < (Integer) info[1]) continue;
-			int color = ultimate ? colorFor(c.enchantUltStyle, c.enchantUltColor, Chroma.TEXT_MARK_CUSTOM_ULTIMATE)
+			int max = (Integer) info[1];
+			boolean belowMax = !ultimate && max > 1 && level == max - 1;
+			if (!ultimate && level < max && !(belowMax && c.enchantBelowMax)) continue;
+			int color = belowMax ? c.enchantBelowMaxColor & 0xFFFFFF : ultimate ? colorFor(c.enchantUltStyle, c.enchantUltColor, Chroma.TEXT_MARK_CUSTOM_ULTIMATE)
 					: colorFor(c.enchantMaxStyle, c.enchantMaxColor, Chroma.TEXT_MARK_CUSTOM_ENCHANT);
 			if (color == -1) continue;
 			String lore = (String) info[0];

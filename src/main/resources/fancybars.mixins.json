@@ -6,6 +6,8 @@
 		"AbsorptionHeartsMixin",
 		"RecipeBookScreenAccessor",
 		"ParticleHiderMixin",
+		"EtherwarpSoundMixin",
+		"FullbrightMixin",
 		"PlayerTabOverlayAccessor",
 		"GauntletHandMixin",
 		"GauntletArmMixin",

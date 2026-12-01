@@ -554,7 +554,7 @@ public final class Spotify {
 						Identifier texId = FancyBarsMod.id("spotify/art_" + artCounter++);
 						DynamicTexture texture = new DynamicTexture(() -> "SkyblockGuiUtils album art", tex);
 						Minecraft.getInstance().getTextureManager().register(texId, texture);
-						texture.upload();
+						dev.fancybars.util.gui.GpuUpload.upload(texture);
 						ART_TEXTURES.put(key, texId);
 						ART_PENDING.remove(key);
 						if (ART_TEXTURES.size() > 24) {

@@ -505,7 +505,7 @@ public final class BestiaryTracker {
 			if (mob == null) continue;
 			if (m.group(3).equals("MAX")) {
 				// maxed: the widget stops counting, so kills are counted here (by your Combat XP) from now on
-				maxedFromWidget(mob, mob.cap());
+				maxedFromWidget(mob, mob.cap(), false);
 				continue;
 			}
 			long shown = Long.parseLong(m.group(3).replace(",", ""));
@@ -524,7 +524,7 @@ public final class BestiaryTracker {
 			}
 			if (mob.cap() > 0 && kills >= mob.cap()) {
 				// the widget's number stops at the cap: past it, kills are counted here instead
-				maxedFromWidget(mob, kills);
+				maxedFromWidget(mob, kills, true);
 				continue;
 			}
 			WIDGET_SEEN.put(mob.name(), now);
@@ -543,12 +543,15 @@ public final class BestiaryTracker {
 		}
 	}
 
-	/** A maxed mob in the widget: never let the widget own it, and never lower kills counted past the cap. */
-	private static void maxedFromWidget(Mob mob, long shown) {
+	/**
+	 * A maxed mob in the widget: never let the widget own it, and never lower kills counted past the cap. A bare "MAX"
+	 * carries no number, so it only fills in a mob we know nothing about yet: it never replaces kills read from /be.
+	 */
+	private static void maxedFromWidget(Mob mob, long shown, boolean exact) {
 		WIDGET_SEEN.remove(mob.name());
 		WIDGET_LAST.remove(mob.name());
 		Long old = KILLS.get(mob.name());
-		if (old == null || old < shown) {
+		if (old == null || exact && old < shown) {
 			KILLS.put(mob.name(), shown);
 			dirty = true;
 		}

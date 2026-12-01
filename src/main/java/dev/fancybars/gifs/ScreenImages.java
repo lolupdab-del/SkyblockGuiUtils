@@ -195,7 +195,7 @@ public final class ScreenImages {
 		Identifier id = FancyBarsMod.id("screen_image/" + counter++);
 		DynamicTexture texture = new DynamicTexture(() -> "SkyblockGuiUtils screen image " + image.name, atlas);
 		Minecraft.getInstance().getTextureManager().register(id, texture);
-		texture.upload();
+		dev.fancybars.util.gui.GpuUpload.upload(texture);
 		image.texture = id;
 		image.frameW = result.frameW;
 		image.frameH = result.frameH;

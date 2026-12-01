@@ -167,7 +167,7 @@ public final class GifStore {
 		Identifier id = FancyBarsMod.id("gif/" + texCounter++);
 		DynamicTexture texture = new DynamicTexture(() -> "fancybars gif " + gif.name, image);
 		Minecraft.getInstance().getTextureManager().register(id, texture);
-		texture.upload();
+		dev.fancybars.util.gui.GpuUpload.upload(texture);
 		gif.texture = id;
 		gif.frameW = frameW;
 		gif.frameH = frameH;

@@ -191,6 +191,27 @@ public final class ItemValue {
 		return each > 0 ? each * count : -1;
 	}
 
+	/** {instant buy, instant sell} on the bazaar (NaN when missing), or null if it isn't a bazaar item. */
+	public static double @org.jspecify.annotations.Nullable [] bazaar(String apiId) {
+		return bazaar.get(apiId);
+	}
+
+	/** Lowest BIN, else the 3-day average; -1 when unknown. */
+	public static double auction(String apiId) {
+		Double lb = lowestBins.get(apiId);
+		if (lb != null && lb > 0) return lb;
+		Double avg = averageBins.get(apiId);
+		return avg != null && avg > 0 ? avg : -1;
+	}
+
+	/** The id the price APIs use for this stack, or "" if it has no SkyBlock id. */
+	public static String apiId(ItemStack stack) {
+		if (stack.isEmpty()) return "";
+		CompoundTag data = ((dev.fancybars.mixin.CustomDataAccessor) (Object) stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).getTag();
+		String id = data.getStringOr("id", "");
+		return id.isEmpty() ? "" : apiId(id, data);
+	}
+
 	private static double price(String id) {
 		double[] bz = bazaar.get(id);
 		if (bz != null) return Double.isNaN(bz[0]) ? 0 : bz[0];

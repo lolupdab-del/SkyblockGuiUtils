@@ -202,7 +202,7 @@ public class CapeEditorScreen extends Screen {
 		Identifier id = FancyBarsMod.id("capes/editor_" + previewCounter++);
 		DynamicTexture texture = new DynamicTexture(() -> "SkyblockGuiUtils cape editor", image);
 		minecraft.getTextureManager().register(id, texture);
-		texture.upload();
+		dev.fancybars.util.gui.GpuUpload.upload(texture);
 		Identifier old = preview;
 		preview = id;
 		if (old != null) minecraft.getTextureManager().release(old);

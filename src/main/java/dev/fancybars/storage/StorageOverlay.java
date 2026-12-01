@@ -69,7 +69,7 @@ public final class StorageOverlay {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || !active(container)) return;
 			current = container;
 			Layout l = layout(container);
-			search = new SearchField(l.searchW, SEARCH_H, query, Component.translatable("fancybars.storage.search"), text -> query = text.trim());
+			search = new SearchField(l.searchW, SEARCH_H, query, Component.translatable("fancybars.storage.search"), text -> query = text.trim()).vanillaLook(() -> FancyBarsConfig.get().storageStyle != 0);
 			search.setPosition(l.searchX, l.searchY);
 			Screens.getWidgets(screen).add(search);
 			ScreenEvents.remove(screen).register(s -> {
@@ -331,8 +331,8 @@ public final class StorageOverlay {
 			if (vanilla) {
 				framePanel(graphics, style, x, y, PAGE_W, box.h());
 				if (isActive || overPage) graphics.fill(x + 3, y + 3, x + PAGE_W - 3, y + box.h() - 3, isActive ? 0x30FFFFFF : 0x18FFFFFF);
-				// Minecraft's own label look (dark grey, no shadow); light on Dark Glass
-				int titleColor = style == 2 ? (isActive ? 0xFFFFFFFF : 0xFFD8D8D8) : (isActive ? 0xFF202020 : 0xFF404040);
+				// Minecraft's own label look (dark grey, no shadow)
+				int titleColor = isActive ? 0xFF202020 : 0xFF404040;
 				graphics.text(font, pageTitle(box.index()), x + 6, y + 4, titleColor, false);
 			} else {
 				Theme.roundedRect(graphics, x, y, PAGE_W, box.h(), 4, isActive ? Theme.SELECTED : overPage ? Theme.SURFACE_HOVER : Theme.SURFACE);
@@ -376,8 +376,8 @@ public final class StorageOverlay {
 			int thumbH = Math.max(16, Math.round(l.viewH * l.viewH / (float) l.contentH));
 			int thumbY = l.viewY + Math.round((l.viewH - thumbH) * (scroll / max));
 			if (vanilla) {
-				graphics.fill(trackX, l.viewY, trackX + 3, l.viewY + l.viewH, style == 2 ? 0x40FFFFFF : 0xFF8B8B8B);
-				graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbH, style == 2 ? 0xAAFFFFFF : 0xFFFFFFFF);
+				graphics.fill(trackX, l.viewY, trackX + 3, l.viewY + l.viewH, 0xFF8B8B8B);
+				graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbH, 0xFFFFFFFF);
 			} else {
 				Theme.roundedRect(graphics, trackX, l.viewY, 3, l.viewH, 1, 0x30FFFFFF);
 				Theme.roundedRect(graphics, trackX, thumbY, 3, thumbH, 1, Theme.TEXT_MUTED);
@@ -435,40 +435,15 @@ public final class StorageOverlay {
 		piece(g, x + e, y + e, w - 2 * e, h - 2 * e, e + 4, e, TEX_W - 2 * e - 8, 12);
 	}
 
-	/** Panel for style 1 (your resource pack) or 2 (Dark Glass). */
+	/** Panel for style 1 (your resource pack). */
 	private static void framePanel(GuiGraphicsExtractor g, int style, int x, int y, int w, int h) {
-		if (style == 2) glassPanel(g, x, y, w, h);
-		else vanillaPanel(g, x, y, w, h);
+		vanillaPanel(g, x, y, w, h);
 	}
 
-	/**
-	 * Dark Glass, modelled on the Dark Glass GUI resource pack: see-through dark panel, thin black outline and a
-	 * light grey inner edge.
-	 */
-	private static void glassPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		g.fill(x + 1, y, x + w - 1, y + 1, 0xBE000000);
-		g.fill(x + 1, y + h - 1, x + w - 1, y + h, 0xBE000000);
-		g.fill(x, y + 1, x + 1, y + h - 1, 0xBE000000);
-		g.fill(x + w - 1, y + 1, x + w, y + h - 1, 0xBE000000);
-		g.fill(x + 1, y + 1, x + w - 1, y + 3, 0xAA5F5F5F);
-		g.fill(x + 1, y + h - 3, x + w - 1, y + h - 1, 0xAA5F5F5F);
-		g.fill(x + 1, y + 3, x + 3, y + h - 3, 0xAA5F5F5F);
-		g.fill(x + w - 3, y + 3, x + w - 1, y + h - 3, 0xAA5F5F5F);
-		g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0x8C2C2C2C);
-	}
-
-	/** A slot: the dark theme square, your pack's chest slot, or a Dark Glass slot. */
+	/** A slot: the dark theme square or your pack's chest slot. */
 	private static void slotBg(GuiGraphicsExtractor g, int sx, int sy, int style) {
 		if (style == 0) {
 			g.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, 0x55000000);
-			return;
-		}
-		if (style == 2) {
-			g.fill(sx, sy, sx + SLOT - 1, sy + 1, 0x90080808);
-			g.fill(sx, sy + 1, sx + 1, sy + SLOT - 1, 0x90080808);
-			g.fill(sx + 1, sy + SLOT - 1, sx + SLOT, sy + SLOT, 0xAA5F5F5F);
-			g.fill(sx + SLOT - 1, sy, sx + SLOT, sy + SLOT - 1, 0xAA5F5F5F);
-			g.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, 0x300C0C0C);
 			return;
 		}
 		// the chest's first slot, straight from your pack

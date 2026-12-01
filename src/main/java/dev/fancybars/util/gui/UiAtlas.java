@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import dev.fancybars.FancyBarsMod;
 import net.minecraft.client.Minecraft;
@@ -51,7 +50,7 @@ public final class UiAtlas {
 			id = FancyBarsMod.id("ui/atlas_" + index);
 			texture = new DynamicTexture(() -> "SkyblockGuiUtils UI atlas", SIZE, SIZE, true);
 			Minecraft.getInstance().getTextureManager().register(id, texture);
-			texture.upload();
+			dev.fancybars.util.gui.GpuUpload.upload(texture);
 		}
 
 		int[] alloc(int w, int h) {
@@ -74,7 +73,7 @@ public final class UiAtlas {
 			shelfY = 0;
 			shelfH = 0;
 			texture.getPixels().fillRect(0, 0, SIZE, SIZE, 0);
-			texture.upload();
+			dev.fancybars.util.gui.GpuUpload.upload(texture);
 		}
 	}
 
@@ -111,7 +110,7 @@ public final class UiAtlas {
 			page = PAGES.get(current);
 			at = page.alloc(w, h);
 		}
-		RenderSystem.getDevice().createCommandEncoder().writeToTexture(page.texture.getTexture(), image, 0, 0, at[0], at[1]);
+		GpuUpload.write(page.texture.getTexture(), image, at[0], at[1]);
 		image.close();
 		return new Region(page.id, at[0], at[1], w, h, SIZE, SIZE, generation, false);
 	}
@@ -121,7 +120,7 @@ public final class UiAtlas {
 		Identifier id = FancyBarsMod.id("ui/own_" + ownCounter++);
 		DynamicTexture texture = new DynamicTexture(() -> "SkyblockGuiUtils UI", image);
 		Minecraft.getInstance().getTextureManager().register(id, texture);
-		texture.upload();
+		dev.fancybars.util.gui.GpuUpload.upload(texture);
 		return new Region(id, 0, 0, image.getWidth(), image.getHeight(), image.getWidth(), image.getHeight(), -1, true);
 	}
 

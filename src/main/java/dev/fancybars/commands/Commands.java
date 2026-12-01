@@ -70,6 +70,10 @@ public final class Commands {
 			armNuke();
 			return 1;
 		})));
+		dispatcher.register(ClientCommands.literal("sguuptime").executes(ctx -> {
+			uptime();
+			return 1;
+		}));
 		dispatcher.register(ClientCommands.literal("sl")
 				.executes(ctx -> {
 					listShitters();
@@ -89,6 +93,23 @@ public final class Commands {
 					else addShitter(ign);
 					return 1;
 				})));
+	}
+
+	/** How long Minecraft has been open (since the game's Java process started). */
+	public static void uptime() {
+		long ms = System.currentTimeMillis() - java.lang.management.ManagementFactory.getRuntimeMXBean().getStartTime();
+		long s = Math.max(0, ms / 1000);
+		long d = s / 86400;
+		long h = s / 3600 % 24;
+		long m = s / 60 % 60;
+		long sec = s % 60;
+		StringBuilder out = new StringBuilder();
+		if (d > 0) out.append(d).append("d ");
+		if (d > 0 || h > 0) out.append(h).append("h ");
+		if (d > 0 || h > 0 || m > 0) out.append(m).append("m ");
+		out.append(sec).append('s');
+		say(Component.literal("Minecraft has been open for ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(out.toString()).withStyle(ChatFormatting.WHITE)));
 	}
 
 	public static void armNuke() {

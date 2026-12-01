@@ -302,6 +302,16 @@ public class BarsMenuScreen extends Screen {
 		rebuildNextTick = true;
 	}
 
+	/** Sound files dropped on the menu are added to the etherwarp sounds. */
+	@Override
+	public void onFilesDrop(List<java.nio.file.Path> paths) {
+		int added = dev.fancybars.items.EtherwarpSound.addFiles(paths);
+		if (added > 0) {
+			rebuildWidgets();
+			if (minecraft.player != null) minecraft.player.sendOverlayMessage(Component.translatable("fancybars.etherwarpSound.added", added).withStyle(net.minecraft.ChatFormatting.GREEN));
+		}
+	}
+
 	private void switchCategory(Tab t) {
 		tab = t;
 		category = t.categories[0];
@@ -477,7 +487,7 @@ public class BarsMenuScreen extends Screen {
 		}
 	}
 
-	/** Home: quick actions, what's new in this version, then every past update (click one to open it). */
+	/** Home: quick actions, what's new in this version, then the last 5 updates (click one to open it). */
 	private List<Item> homeItems() {
 		List<Item> list = new ArrayList<>();
 		list.add(new ActionRowItem());
@@ -486,7 +496,7 @@ public class BarsMenuScreen extends Screen {
 			list.add(new HeaderItem(Component.translatable("fancybars.home.whatsNew", log.getFirst().version()), null));
 			list.add(new ChangelogItem(log.getFirst(), true));
 			if (log.size() > 1) list.add(new HeaderItem(Component.translatable("fancybars.home.pastUpdates"), Component.translatable("fancybars.home.pastUpdatesHint")));
-			for (int i = 1; i < log.size(); i++) list.add(new ChangelogItem(log.get(i), false));
+			for (int i = 1; i < Math.min(log.size(), 6); i++) list.add(new ChangelogItem(log.get(i), false));
 		}
 		return list;
 	}
@@ -669,6 +679,21 @@ public class BarsMenuScreen extends Screen {
 						value -> config.etherwarpStyle = value, v -> Component.translatable("fancybars.etherwarp.style." + v)));
 				list.add(new SliderItem("etherwarpFillOpacity", 0.05f, 1, 0.01f, true, () -> config.etherwarpFillOpacity, value -> config.etherwarpFillOpacity = value));
 				list.add(new SliderItem("etherwarpLineWidth", 1, 8, 0.5f, false, () -> config.etherwarpLineWidth, value -> config.etherwarpLineWidth = value));
+				List<dev.fancybars.items.EtherwarpSound.Option> sounds = dev.fancybars.items.EtherwarpSound.options();
+				int[] soundIndexes = new int[sounds.size()];
+				for (int i = 0; i < soundIndexes.length; i++) soundIndexes[i] = i;
+				list.add(new ValueCycleItem("etherwarpSound", soundIndexes, () -> {
+					for (int i = 0; i < sounds.size(); i++) if (sounds.get(i).key().equals(config.etherwarpSound)) return i;
+					return 0;
+				}, value -> {
+					config.etherwarpSound = sounds.get(value).key();
+					dev.fancybars.items.EtherwarpSound.play();
+				}, v -> sounds.get(v).label()));
+				list.add(new SliderItem("etherwarpSoundVolume", 0, 2, 0.05f, true, () -> config.etherwarpSoundVolume, value -> config.etherwarpSoundVolume = value));
+				list.add(new SliderItem("etherwarpSoundPitch", 0.5f, 2, 0.05f, false, () -> config.etherwarpSoundPitch, value -> config.etherwarpSoundPitch = value));
+				list.add(new ButtonRowItem(
+						new ModernButton(10, 20, Component.translatable("fancybars.etherwarpSound.test"), ModernButton.Style.PRIMARY, dev.fancybars.items.EtherwarpSound::play),
+						new ModernButton(10, 20, Component.translatable("fancybars.etherwarpSound.openFolder"), dev.fancybars.items.EtherwarpSound::openFolder)));
 				list.add(new HeaderItem(Component.translatable("fancybars.itemList.title"), null));
 				list.add(new ToggleItem("itemListEnabled", () -> config.itemListEnabled, value -> config.itemListEnabled = value));
 				list.add(new SliderItem("itemListColumns", 0, 20, 1, false, () -> (float) config.itemListColumns, value -> config.itemListColumns = Math.round(value)));
@@ -853,6 +878,18 @@ public class BarsMenuScreen extends Screen {
 				list.add(new ButtonRowItem(
 						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.move"), ModernButton.Style.PRIMARY, () -> minecraft.gui.setScreen(BarEditorScreen.only(BarsMenuScreen.this, MovableElement.PERFORMANCE))),
 						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.reset"), () -> MovableElement.PERFORMANCE.reset())));
+				list.add(new HeaderItem(Component.translatable("fancybars.clock.title"), null));
+				list.add(new ToggleItem("clockEnabled", () -> config.clockEnabled, value -> config.clockEnabled = value));
+				list.add(new ToggleItem("clock24h", () -> config.clock24h, value -> config.clock24h = value));
+				list.add(new ToggleItem("clockSeconds", () -> config.clockSeconds, value -> config.clockSeconds = value));
+				list.add(new ToggleItem("clockShowDate", () -> config.clockShowDate, value -> config.clockShowDate = value));
+				list.add(new SwatchItem("clockTextColor", () -> new Color(config.clockTextColor, false), color -> config.clockTextColor = color.getRGB() & 0xFFFFFF));
+				list.add(new ToggleItem("clockBackground", () -> config.clockBackground, value -> config.clockBackground = value));
+				list.add(new SwatchItem("clockBackgroundColor", () -> new Color(config.clockBackgroundColor, false), color -> config.clockBackgroundColor = color.getRGB() & 0xFFFFFF));
+				list.add(new SliderItem("clockBackgroundOpacity", 0.01f, 1, 0.01f, true, () -> config.clockBackgroundOpacity, value -> config.clockBackgroundOpacity = value));
+				list.add(new ButtonRowItem(
+						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.move"), ModernButton.Style.PRIMARY, () -> minecraft.gui.setScreen(BarEditorScreen.only(BarsMenuScreen.this, MovableElement.CLOCK))),
+						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.reset"), () -> MovableElement.CLOCK.reset())));
 				list.add(new HeaderItem(Component.translatable("fancybars.armor.title"), null));
 				list.add(new ToggleItem("armorEnabled", () -> config.armorEnabled, value -> config.armorEnabled = value));
 				list.add(new ToggleItem("armorHorizontal", () -> config.armorHorizontal, value -> config.armorHorizontal = value));
@@ -1009,6 +1046,10 @@ public class BarsMenuScreen extends Screen {
 						new ModernButton(10, 20, Component.translatable("fancybars.ghosts.resetTracker"), () -> dev.fancybars.mining.Ghosts.reset())));
 				list.add(new HeaderItem(Component.translatable("fancybars.category.forge"), null));
 				list.add(new ToggleItem("forgeTrackerEnabled", () -> config.forgeTrackerEnabled, value -> config.forgeTrackerEnabled = value));
+				list.add(new ToggleItem("forgeCost", () -> config.forgeCost, value -> config.forgeCost = value));
+				list.add(new ToggleItem("forgeCostBackground", () -> config.forgeCostBackground, value -> config.forgeCostBackground = value));
+				list.add(new ToggleItem("pickaxeAbilityTimer", () -> config.pickaxeAbilityTimer, value -> config.pickaxeAbilityTimer = value));
+				list.add(new ToggleItem("pickaxeBarVertical", () -> config.pickaxeBarVertical, value -> config.pickaxeBarVertical = value));
 				list.add(new ToggleItem("forgeNotify", () -> config.forgeNotify, value -> config.forgeNotify = value));
 				list.add(new ToggleItem("forgeTrackerBackground", () -> config.forgeTrackerBackground, value -> config.forgeTrackerBackground = value));
 				list.add(new ButtonRowItem(
@@ -1022,6 +1063,8 @@ public class BarsMenuScreen extends Screen {
 				list.add(new SliderItem("playerSizeHeight", () -> config.playerSizeHeight, value -> config.playerSizeHeight = value));
 				list.add(new SliderItem("playerSizeLength", () -> config.playerSizeLength, value -> config.playerSizeLength = value));
 				list.add(new ToggleItem("playerSizeShowOthers", () -> config.playerSizeShowOthers, value -> config.playerSizeShowOthers = value));
+				list.add(new HeaderItem(Component.translatable("fancybars.category.fullbright"), null));
+				list.add(new ToggleItem("fullbright", () -> config.fullbright, value -> config.fullbright = value));
 				list.add(new HeaderItem(Component.translatable("fancybars.category.particleHider"), null));
 				list.add(new ToggleItem("hideParticles", () -> config.hideParticles, value -> {
 					config.hideParticles = value;
@@ -1156,7 +1199,7 @@ public class BarsMenuScreen extends Screen {
 				// things shown in menus and your inventory (GIFs and screen images follow on the same tab)
 				list.add(new HeaderItem(Component.translatable("fancybars.storage.title"), null));
 				list.add(new ToggleItem("storageOverlay", () -> config.storageOverlay, value -> config.storageOverlay = value));
-				list.add(new ValueCycleItem("storageStyle", new int[]{0, 1, 2}, () -> config.storageStyle,
+				list.add(new ValueCycleItem("storageStyle", new int[]{0, 1}, () -> config.storageStyle,
 						value -> config.storageStyle = value, v -> Component.translatable("fancybars.storage.style." + v)));
 				list.add(new SliderItem("storageSwitchDelay", 150, 1500, 10, false, () -> (float) config.storageSwitchDelay, value -> config.storageSwitchDelay = Math.round(value)));
 				list.add(new SliderItem("storageOverlayColumns", 1, 6, 1, false, () -> (float) config.storageOverlayColumns, value -> config.storageOverlayColumns = Math.round(value)));
@@ -1237,6 +1280,8 @@ public class BarsMenuScreen extends Screen {
 				list.add(new SwatchItem("enchantMaxCustom1", () -> new Color(config.enchantMaxCustom1, false), color -> config.enchantMaxCustom1 = color.getRGB() & 0xFFFFFF));
 				list.add(new SwatchItem("enchantMaxCustom2", () -> new Color(config.enchantMaxCustom2, false), color -> config.enchantMaxCustom2 = color.getRGB() & 0xFFFFFF));
 				list.add(new SwatchItem("enchantMaxCustom3", () -> new Color(config.enchantMaxCustom3, false), color -> config.enchantMaxCustom3 = color.getRGB() & 0xFFFFFF));
+				list.add(new ToggleItem("enchantBelowMax", () -> config.enchantBelowMax, value -> config.enchantBelowMax = value));
+				list.add(new SwatchItem("enchantBelowMaxColor", () -> new Color(config.enchantBelowMaxColor, false), color -> config.enchantBelowMaxColor = color.getRGB() & 0xFFFFFF));
 				list.add(new ValueCycleItem("enchantUltStyle", new int[]{0, 1, 2, 3}, () -> config.enchantUltStyle,
 						value -> config.enchantUltStyle = value, v -> Component.translatable("fancybars.enchant.style." + v)));
 				list.add(new SwatchItem("enchantUltColor", () -> new Color(config.enchantUltColor, false), color -> config.enchantUltColor = color.getRGB() & 0xFFFFFF));
