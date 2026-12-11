@@ -8,9 +8,11 @@
 			"hover": "&dSkyblockGuiUtils"
 		},
 		"BigMMan": {
-			"name": "BigMMan ❤",
-			"colors": ["#5D84F8", "#24247F", "#0D0D45"],
+			"name": "BigMMan",
+			"colors": ["#FF4D4D", "#FFFFFF", "#FB5656"],
 			"animated": true,
+			"chromaSpeed": 0.5,
+			"prefix": "🎅",
 			"hover": "&dSkyblockGuiUtils"
 		},
 		"lillsonic": {
