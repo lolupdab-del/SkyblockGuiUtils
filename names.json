@@ -1,10 +1,9 @@
 {
 	"players": {
-		"CamerNoo": {
-			"name": "CamerNoo",
-			"colors": ["#FFFFFF", "#55FFFF"],
+		"Camernoo": {
+			"name": "Camernoo",
+			"colors": ["#2D107F", "#FFFFFF"],
 			"animated": true,
-			"bold": true,
 			"hover": "&dSkyblockGuiUtils"
 		},
 		"BigMMan": {
