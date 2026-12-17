@@ -182,7 +182,7 @@ public class FancyBarsConfig {
 
 	// ---------------------------------------------------------------- Appearance (whole mod)
 
-	/** Use your own colours for every menu and HUD instead of night blue. */
+	/** Use your own colours for every menu and HUD instead of night blue / SHIKIMODE pink. */
 	/** Use Minecraft's own font for every menu and HUD instead of the smooth Geist font. */
 	public boolean minecraftFont = false;
 
@@ -321,6 +321,8 @@ public class FancyBarsConfig {
 	/** Snap things to each other / the screen centre in the editor. */
 	public boolean editorSnapping = true;
 
+	/** SHIKIMODE: the pink ShikiClient look and logo instead of SkyblockGuiUtils's pink → blue gradient. */
+	public boolean shikiMode = false;
 
 	// ---------------------------------------------------------------- Player
 

@@ -1230,6 +1230,7 @@ public class BarsMenuScreen extends Screen {
 			case GENERAL -> {
 				list.add(new HeaderItem(Component.translatable("fancybars.category.general"), null));
 				list.add(new HeaderItem(Component.translatable("fancybars.appearance.title"), Component.translatable("fancybars.appearance.hint")));
+				list.add(new ToggleItem("shikiMode", () -> config.shikiMode, value -> config.shikiMode = value));
 				list.add(new ToggleItem("minecraftFont", () -> config.minecraftFont, value -> {
 					config.minecraftFont = value;
 					rebuildNextTick = true;
