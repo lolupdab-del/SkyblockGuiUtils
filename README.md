@@ -27,6 +27,8 @@ plus the optional vanilla-style mana bar.
 
 **Backpack preview** (from Skyblocker): hover a backpack or ender chest page in the Storage menu to see its contents.
 
+**Rare drop animation** (from Skyblocker): on a rare drop the item pops up in the middle of the screen like a Totem of Undying, with sparkles and a sound (menu → SkyBlock → Rare Drops).
+
 **Action bar**: its own menu page. Hide it, move/scale it in the editor, hide individual parts (health, defense, mana, mana use, skill XP gains, secrets, vitality, rift time), and with *Custom Look* draw it with a smooth font, shadow, rounded background (adjustable opacity), one custom colour and fade-out.
 
 **Keystrokes**: three layouts (Mouse; WASD + space; Full with Tab, Caps, Shift, Q E R Z X C V F). **Inventory HUD**: your inventory as a small clean grid. Both on the HUD page, movable in the editor.
@@ -73,6 +75,7 @@ No JDK? Push this folder to a GitHub repo: the included workflow builds it, and 
 * "Segmented" bar style textures: the **Bigmans masterpiece** resource pack.
 * Inventory GIFs: ported from Inventory GIFs by lolupdab (MIT).
 * UI font: [Inter](https://rsms.me/inter/) by Rasmus Andersson, SIL Open Font License 1.1 (`assets/fancybars/font/LICENSE_Inter_OFL.txt`).
+* Chat emoji: [Twemoji](https://github.com/jdecked/twemoji) v16.0.1, copyright Twitter, Inc. and other contributors, graphics licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Resized and packed into font sheets (`assets/fancybars/textures/font/emoji_s1..4.png`).
 
 ## License
 

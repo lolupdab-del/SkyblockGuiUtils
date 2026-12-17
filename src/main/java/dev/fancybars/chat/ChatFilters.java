@@ -95,6 +95,8 @@ public final class ChatFilters {
 
 	public static void init() {
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !shouldHide(message));
+		// :skull: → 💀 picture (runs after the filters above, which still see the plain text)
+		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> overlay ? message : Emoji.replace(message));
 	}
 
 	public static boolean isOn(String id) {

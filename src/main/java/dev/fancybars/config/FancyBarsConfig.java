@@ -85,6 +85,16 @@ public class FancyBarsConfig {
 	public float etherwarpSoundPitch = 1;
 	/** 0 outline, 1 filled, 2 outline + fill. */
 	public int etherwarpStyle = 0;
+	/** :skull: and emoji characters in chat show as pictures; Tab completes :emoji: names in the chat box. */
+	public boolean chatEmoji = true;
+	/** Message stacking: a message repeated right after itself replaces the earlier copy and shows a count, "(2)". */
+	public boolean chatStacking = true;
+	/** Kuudra Party Finder autokick: kick joiners under these limits. */
+	public boolean kuudraKick = false;
+	public int kuudraKickMinRuns = 0;
+	public int kuudraKickMinMp = 0;
+	/** Which runs count: 0 all tiers added up, 1 Basic, 2 Hot, 3 Burning, 4 Fiery, 5 Infernal. */
+	public int kuudraKickTier = 5;
 	public float etherwarpFillOpacity = 0.3f;
 	/** Glowing Dropped Items (SkyHanni): items on the ground glow in their rarity colour. */
 	public boolean glowingDroppedItems = true;
@@ -182,7 +192,7 @@ public class FancyBarsConfig {
 
 	// ---------------------------------------------------------------- Appearance (whole mod)
 
-	/** Use your own colours for every menu and HUD instead of night blue / SHIKIMODE pink. */
+	/** Use your own colours for every menu and HUD instead of night blue. */
 	/** Use Minecraft's own font for every menu and HUD instead of the smooth Geist font. */
 	public boolean minecraftFont = false;
 
@@ -321,8 +331,6 @@ public class FancyBarsConfig {
 	/** Snap things to each other / the screen centre in the editor. */
 	public boolean editorSnapping = true;
 
-	/** SHIKIMODE: the pink ShikiClient look and logo instead of SkyblockGuiUtils's pink → blue gradient. */
-	public boolean shikiMode = false;
 
 	// ---------------------------------------------------------------- Player
 
@@ -918,6 +926,12 @@ public class FancyBarsConfig {
 	public boolean rareDropsBackground = true;
 
 	public boolean rareDropsChat = true;
+	/** Rare drop animation: the dropped item pops up like a Totem of Undying. */
+	public boolean rareDropEffect = true;
+	/** The least rare drop tier that still plays: 0 RARE, 1 VERY RARE, 2 CRAZY RARE, 3 INSANE. */
+	public int rareDropEffectMin = 2;
+	/** Also for rare dungeon chest rewards. */
+	public boolean rareDropEffectDungeon = true;
 
 	/** Rare items the player chose not to track. */
 	public java.util.Set<String> rareDropsUntracked = new java.util.HashSet<>();

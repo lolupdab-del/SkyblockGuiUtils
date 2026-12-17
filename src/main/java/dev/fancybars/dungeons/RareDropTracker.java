@@ -220,6 +220,7 @@ public final class RareDropTracker {
 		data.counts.merge(item, 1, Integer::sum);
 		int sinceLast = data.runsSinceLast;
 		data.runsSinceLast = 0;
+		dev.fancybars.items.RareDropEffect.dungeonDrop(item);
 		save();
 
 		if (FancyBarsConfig.get().rareDropsChat && Minecraft.getInstance().player != null) {

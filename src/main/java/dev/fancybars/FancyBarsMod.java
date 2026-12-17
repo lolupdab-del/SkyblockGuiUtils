@@ -146,6 +146,8 @@ public class FancyBarsMod implements ClientModInitializer {
 		dev.fancybars.items.ItemChanger.init();
 		BackpackPreview.init();
 		dev.fancybars.items.EquipmentDisplay.init();
+		dev.fancybars.kuudra.KuudraKick.init();
+		dev.fancybars.items.RareDropEffect.init();
 
 		// /sgu (or /SGU) opens the mod
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> {

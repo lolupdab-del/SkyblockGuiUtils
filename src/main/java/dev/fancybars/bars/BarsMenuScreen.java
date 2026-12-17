@@ -55,6 +55,8 @@ public class BarsMenuScreen extends Screen {
 	/** The feature picked on each tab (its section title), kept until you log off. */
 	private static final java.util.Map<Tab, String> selectedFeature = new java.util.EnumMap<>(Tab.class);
 	private final List<Section> sections = new ArrayList<>();
+	/** The tab {@link #sections} were built for (they lag a tick behind a tab switch). */
+	private Tab sectionsTab;
 	private boolean split;
 	private int listW;
 
@@ -391,6 +393,7 @@ public class BarsMenuScreen extends Screen {
 	/** Each section label starts a feature; a feature whose first setting is an on/off switch shows it in the list. */
 	private void splitIntoSections(List<Item> all) {
 		sections.clear();
+		sectionsTab = tab;
 		Section current = null;
 		for (Item item : all) {
 			if (item instanceof HeaderItem header) {
@@ -810,6 +813,10 @@ public class BarsMenuScreen extends Screen {
 				list.add(new ToggleItem("rareDropsHud", () -> config.rareDropsHud, value -> config.rareDropsHud = value));
 				list.add(new ToggleItem("rareDropsBackground", () -> config.rareDropsBackground, value -> config.rareDropsBackground = value));
 				list.add(new ToggleItem("rareDropsChat", () -> config.rareDropsChat, value -> config.rareDropsChat = value));
+				list.add(new ToggleItem("rareDropEffect", () -> config.rareDropEffect, value -> config.rareDropEffect = value));
+				list.add(new ValueCycleItem("rareDropEffectMin", new int[]{0, 1, 2, 3}, () -> config.rareDropEffectMin,
+						value -> config.rareDropEffectMin = value, v -> Component.translatable("fancybars.rareDropEffect.tier." + v)));
+				list.add(new ToggleItem("rareDropEffectDungeon", () -> config.rareDropEffectDungeon, value -> config.rareDropEffectDungeon = value));
 				list.add(new ButtonRowItem(
 						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.move"), ModernButton.Style.PRIMARY, () -> minecraft.gui.setScreen(BarEditorScreen.only(BarsMenuScreen.this, MovableElement.RARE_DROPS))),
 						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.reset"), () -> MovableElement.RARE_DROPS.reset()),
@@ -960,14 +967,18 @@ public class BarsMenuScreen extends Screen {
 					FancyBarsConfig.save();
 					rebuildNextTick = true;
 				})));
-				list.add(new HeaderItem(Component.translatable("fancybars.commands.nuke"), Component.translatable("fancybars.commands.nukeHint")));
-				list.add(new ButtonRowItem(new ModernButton(10, 20, Component.translatable("fancybars.commands.armNuke"), () -> {
-					dev.fancybars.commands.Commands.armNuke();
-				})));
 				list.add(new HeaderItem(Component.translatable("fancybars.commands.shitters"), Component.translatable("fancybars.commands.shittersHint")));
 				list.add(new ToggleItem("shitterAutoKick", () -> config.shitterAutoKick, value -> config.shitterAutoKick = value));
 				list.add(new ShitterAddItem());
 				for (String ign : new ArrayList<>(config.shitterList)) list.add(new ShitterRowItem(ign));
+				if (dev.fancybars.kuudra.KuudraKick.AVAILABLE) {
+				list.add(new HeaderItem(Component.translatable("fancybars.kuudraKick.title"), Component.translatable("fancybars.kuudraKick.hint")));
+				list.add(new ToggleItem("kuudraKick", () -> config.kuudraKick, value -> config.kuudraKick = value));
+				list.add(new TextFieldItem("kuudraKickMinRuns", () -> String.valueOf(config.kuudraKickMinRuns), value -> config.kuudraKickMinRuns = number(value)));
+				list.add(new ValueCycleItem("kuudraKickTier", new int[]{5, 4, 3, 2, 1, 0}, () -> config.kuudraKickTier,
+						value -> config.kuudraKickTier = value, v -> Component.translatable("fancybars.kuudraKick.tier." + v)));
+				list.add(new TextFieldItem("kuudraKickMinMp", () -> String.valueOf(config.kuudraKickMinMp), value -> config.kuudraKickMinMp = number(value)));
+				}
 			}
 			case SPOTIFY -> {
 				list.add(new HeaderItem(Component.translatable("fancybars.category.spotify"), null));
@@ -992,6 +1003,10 @@ public class BarsMenuScreen extends Screen {
 						Component.translatable("fancybars.spotify.keys")), false));
 			}
 			case CHAT -> {
+				list.add(new HeaderItem(Component.translatable("fancybars.chatEmoji.title"), Component.translatable("fancybars.chatEmoji.hint")));
+				list.add(new ToggleItem("chatEmoji", () -> config.chatEmoji, value -> config.chatEmoji = value));
+				list.add(new HeaderItem(Component.translatable("fancybars.chatStacking.title"), Component.translatable("fancybars.chatStacking.hint")));
+				list.add(new ToggleItem("chatStacking", () -> config.chatStacking, value -> config.chatStacking = value));
 				list.add(new HeaderItem(Component.translatable("fancybars.category.chatTabs"), null));
 				list.add(new ToggleItem("chatTabsEnabled", () -> config.chatTabsEnabled, value -> {
 					config.chatTabsEnabled = value;
@@ -1230,7 +1245,6 @@ public class BarsMenuScreen extends Screen {
 			case GENERAL -> {
 				list.add(new HeaderItem(Component.translatable("fancybars.category.general"), null));
 				list.add(new HeaderItem(Component.translatable("fancybars.appearance.title"), Component.translatable("fancybars.appearance.hint")));
-				list.add(new ToggleItem("shikiMode", () -> config.shikiMode, value -> config.shikiMode = value));
 				list.add(new ToggleItem("minecraftFont", () -> config.minecraftFont, value -> {
 					config.minecraftFont = value;
 					rebuildNextTick = true;
@@ -1381,7 +1395,7 @@ public class BarsMenuScreen extends Screen {
 		Theme.vline(graphics, hx, y0 + 9, y0 + HEADER_HEIGHT - 9, Theme.PANEL_BORDER);
 		hx += 9;
 		Component page = search.isBlank() ? tab.label() : Component.translatable("fancybars.menu.searchResults");
-		if (split && !sections.isEmpty()) {
+		if (split && !sections.isEmpty() && sectionsTab == tab && !rebuildNextTick) {
 			Section shown = sections.getFirst();
 			for (Section s : sections) if (s.id.equals(selectedFeature.get(tab))) shown = s;
 			if (sections.size() > 1) page = page.copy().append(Component.literal("  ›  ").withColor(Theme.night(Theme.TEXT_DISABLED) & 0xFFFFFF)).append(shown.title.copy().withColor(Theme.night(Theme.TEXT_MUTED) & 0xFFFFFF));
@@ -2679,6 +2693,17 @@ public class BarsMenuScreen extends Screen {
 	}
 
 	/** A label with a text box on the right. */
+	/** The whole number typed in a box (anything that isn't a digit is ignored; empty is 0). */
+	private static int number(String text) {
+		String digits = text.replaceAll("[^0-9]", "");
+		if (digits.isEmpty()) return 0;
+		try {
+			return Integer.parseInt(digits.length() > 9 ? digits.substring(0, 9) : digits);
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
 	private class TextFieldItem extends Item {
 		private final String key;
 		private final dev.fancybars.util.gui.SearchField field;

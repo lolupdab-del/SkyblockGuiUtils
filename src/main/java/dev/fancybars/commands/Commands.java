@@ -22,15 +22,11 @@ import dev.fancybars.util.gui.Theme;
  * Chat command extras:
  * - Calculator: /ca 5m/5b (trigger words are configurable)
  * - Command aliases: /max → /call maxwell (any command, any arguments after it are kept)
- * - /nuke party: the next party you join gets "!pt" in party chat, and once it's yours, /p disband
  * - Shitter list: /sl &lt;ign&gt; adds / removes someone; they get kicked from any party you lead when they join
  */
 public final class Commands {
-	private static final Pattern JOINED_PARTY = Pattern.compile("^(?:You have joined |Party Finder > You joined ).*party", Pattern.CASE_INSENSITIVE);
-	private static final Pattern TRANSFERRED = Pattern.compile("^The party was transferred to (?:\\[[^]]+] )?(\\w+)");
 	private static final Pattern MEMBER_JOINED = Pattern.compile("^(?:\\[[^]]+] )?(\\w+) joined the party\\.?$");
 	private static final Pattern PF_JOINED = Pattern.compile("^Party Finder > (\\w+) joined the (?:dungeon )?group!");
-	private static final long NUKE_TIMEOUT = 5 * 60_000;
 	/** Hypixel blocks commands sent too quickly ("Woah slow down, you're doing that too fast!"). */
 	private static final long COMMAND_GAP_MS = 1100;
 	private static final Pattern TOO_FAST = Pattern.compile("(?i)woah slow down|doing that too fast");
@@ -41,9 +37,6 @@ public final class Commands {
 	private static long nextSendAt;
 	private static @org.jspecify.annotations.Nullable Queued lastSent;
 	private static long lastSentAt;
-
-	private static long nukeArmedAt = 0;
-	private static boolean nukeJoined = false;
 
 	private Commands() {}
 
@@ -66,10 +59,6 @@ public final class Commands {
 	}
 
 	public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-		dispatcher.register(ClientCommands.literal("nuke").then(ClientCommands.literal("party").executes(ctx -> {
-			armNuke();
-			return 1;
-		})));
 		dispatcher.register(ClientCommands.literal("sguuptime").executes(ctx -> {
 			uptime();
 			return 1;
@@ -110,12 +99,6 @@ public final class Commands {
 		out.append(sec).append('s');
 		say(Component.literal("Minecraft has been open for ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(out.toString()).withStyle(ChatFormatting.WHITE)));
-	}
-
-	public static void armNuke() {
-		nukeArmedAt = System.currentTimeMillis();
-		nukeJoined = false;
-		say(Component.translatable("fancybars.nuke.armed").withStyle(ChatFormatting.RED));
 	}
 
 	private static void say(Component message) {
@@ -184,7 +167,7 @@ public final class Commands {
 		return s.trim();
 	}
 
-	// ---------------------------------------------------------------- Nuke + shitter list
+	// ---------------------------------------------------------------- Shitter list
 
 	private static void onChat(Component message) {
 		String text = ChatFormatting.stripFormatting(message.getString());
@@ -201,25 +184,6 @@ public final class Commands {
 			}
 			lastSent = null;
 			return;
-		}
-
-		// /nuke party
-		if (nukeArmedAt > 0) {
-			if (System.currentTimeMillis() - nukeArmedAt > NUKE_TIMEOUT) {
-				nukeArmedAt = 0;
-				say(Component.translatable("fancybars.nuke.expired").withStyle(ChatFormatting.GRAY));
-			} else if (!nukeJoined && JOINED_PARTY.matcher(text).find()) {
-				nukeJoined = true;
-				send("pc !pt");
-			} else if (nukeJoined) {
-				Matcher m = TRANSFERRED.matcher(text);
-				if (m.find() && m.group(1).equalsIgnoreCase(me)) {
-					send("p disband");
-					nukeArmedAt = 0;
-					nukeJoined = false;
-					say(Component.translatable("fancybars.nuke.done").withStyle(ChatFormatting.RED));
-				}
-			}
 		}
 
 		// shitter list
