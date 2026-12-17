@@ -409,9 +409,9 @@ public final class Theme {
 		graphics.fill(0, 0, width, height, Math.round(Math.clamp(cfg().backdropDarkness, 0, 1) * 255) << 24);
 	}
 
-	// ------------------------------------------------------------ Night blue (default) / SHIKIMODE (pink)
+	// ------------------------------------------------------------ Night blue
 
-	/** Pink-theme colour (RGB) → its night-blue counterpart, used whenever SHIKIMODE is off. */
+	/** Base theme colour (RGB) → its night-blue counterpart. */
 	private static final java.util.Map<Integer, Integer> NIGHT = new java.util.HashMap<>();
 	public static final int BRAND_PINK = 0xFFFF8FC8;
 	public static final int BRAND_BLUE = 0xFF7CC8FF;
@@ -454,9 +454,6 @@ public final class Theme {
 		NIGHT.put(0xC9CCE0, 0xC8CCD6);
 	}
 
-	public static boolean shikiMode() {
-		return dev.fancybars.config.FancyBarsConfig.get().shikiMode;
-	}
 
 	// ------------------------------------------------------------ Custom colours (Appearance settings)
 
@@ -587,7 +584,7 @@ public final class Theme {
 		return alpha << 24 | (c.customColors ? c.themeText : 0xFFFFFF) & 0xFFFFFF;
 	}
 
-	/** The colour to actually draw: theme colours turn night blue (or your custom colours) unless SHIKIMODE is on. Alpha is kept. */
+	/** The colour to actually draw: theme colours turn night blue (or your custom colours). Alpha is kept. */
 	public static int night(int color) {
 		if (customColors()) {
 			rebuildCustom();
@@ -603,7 +600,6 @@ public final class Theme {
 			if (cfg().chromaAccent && ACCENT_KEYS.contains(color & 0xFFFFFF)) out = Chroma.mark(out);
 			return out;
 		}
-		if (shikiMode()) return color;
 		Integer mapped = NIGHT.get(color & 0xFFFFFF);
 		return mapped == null ? color : (color & 0xFF000000) | mapped;
 	}
@@ -618,11 +614,8 @@ public final class Theme {
 		return lerpColor(BRAND_PINK, BRAND_BLUE, fraction);
 	}
 
-	/** SkyblockGuiUtils / ShikiClient name, coloured for the current mode (vanilla font). */
+	/** The SkyblockGuiUtils name (vanilla font). */
 	public static MutableComponent brand() {
-		if (shikiMode()) {
-			return Component.empty().append(Component.literal("Shiki").withColor(ACCENT & 0xFFFFFF)).append(Component.literal("Client").withColor(TEXT & 0xFFFFFF));
-		}
 		// the name always uses the icon's colours (custom theme colours don't change it)
 		// default: a gradient taken from the snow leopard icon: snow white fur → silver → the slate blue background
 		String name = "SkyblockGuiUtils";
@@ -646,7 +639,7 @@ public final class Theme {
 	}
 
 	public static String brandName() {
-		return shikiMode() ? "ShikiClient" : "SkyblockGuiUtils";
+		return "SkyblockGuiUtils";
 	}
 
 	/** "[SkyblockGuiUtils] " chat prefix. */
@@ -657,7 +650,7 @@ public final class Theme {
 	}
 
 	public static Identifier brandIcon() {
-		return FancyBarsMod.id(shikiMode() ? "textures/gui/shiki_icon.png" : "textures/gui/sb_icon.png");
+		return FancyBarsMod.id("textures/gui/sb_icon.png");
 	}
 
 	// ------------------------------------------------------------ Colour / animation helpers

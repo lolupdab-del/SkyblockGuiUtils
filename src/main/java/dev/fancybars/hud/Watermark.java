@@ -15,14 +15,14 @@ import dev.fancybars.FancyBarsMod;
 import dev.fancybars.config.FancyBarsConfig;
 import dev.fancybars.util.gui.Theme;
 
-/** SkyblockGuiUtils / ShikiClient logo in the top-left corner of the HUD. Movable / scalable in the editor. */
+/** SkyblockGuiUtils logo in the top-left corner of the HUD. Movable / scalable in the editor. */
 public final class Watermark {
 	private static final int ICON_SIZE = 12;
 	private static final int ICON_GAP = 4;
 
 	private Watermark() {}
 
-	/** Draws the ShikiClient thumbnail as a size × size square. */
+	/** Draws the SkyblockGuiUtils icon as a size × size square. */
 	public static void drawIcon(GuiGraphicsExtractor graphics, Identifier icon, float x, float y, float size, int alpha) {
 		Matrix3x2fStack pose = graphics.pose();
 		pose.pushMatrix();
