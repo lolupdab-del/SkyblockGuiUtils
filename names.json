@@ -8,10 +8,8 @@
 		},
 		"BigMMan": {
 			"name": "BigMMan",
-			"colors": ["#FF4D4D", "#FFFFFF", "#FB5656"],
+			"colors": ["#95C9F9", "#B8D3FF", "#D1BEFE"],
 			"animated": true,
-			"chromaSpeed": 0.5,
-			"prefix": "🎅",
 			"hover": "&dSkyblockGuiUtils"
 		},
 		"lillsonic": {
