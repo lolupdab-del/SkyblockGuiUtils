@@ -428,7 +428,9 @@ public final class Ghosts {
 	}
 
 	private static int colorOf(String name) {
-		// shards aren't in the item list by name: Ghost Shards are EPIC (purple), like Hypixel's own message
+		// shards aren't in the item list by name
+		var shard = dev.fancybars.items.AttributeShards.byName(name);
+		if (shard != null) return dev.fancybars.items.RarityBackground.color(shard.rarity());
 		if (name.endsWith(" Shard")) return 0xAA00AA;
 		ItemRepo.Entry e = entry(name);
 		if (e != null) {

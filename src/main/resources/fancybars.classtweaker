@@ -20,3 +20,6 @@ accessible	class	net/minecraft/client/gui/font/glyphs/BakedSheetGlyph$GlyphInsta
 # Storage Overlay moves the real slots into its panel (same as Skysoft)
 mutable	field	net/minecraft/world/inventory/Slot	x	I
 mutable	field	net/minecraft/world/inventory/Slot	y	I
+
+# Item rarity outline: the picture of an item bigger than its slot
+accessible	field	net/minecraft/client/gui/render/pip/PictureInPictureRenderer	textureView	Lcom/mojang/blaze3d/textures/GpuTextureView;

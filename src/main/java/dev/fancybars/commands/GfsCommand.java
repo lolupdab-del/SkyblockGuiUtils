@@ -11,6 +11,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
@@ -78,9 +80,11 @@ public final class GfsCommand {
 		// the amount
 		String amount = typed.substring(space + 1).trim();
 		if (amount.contains(" ")) return Suggestions.empty();
-		SuggestionsBuilder next = builder.createOffset(afterName + space + 1);
-		for (String a : AMOUNTS) if (a.startsWith(amount)) next.suggest(a);
-		return next.buildFuture();
+		// put together by hand: the builder sorts its suggestions as text (1, 128, 1280, 16, ...)
+		StringRange range = StringRange.between(afterName + space + 1, text.length());
+		List<Suggestion> amounts = new ArrayList<>();
+		for (String a : AMOUNTS) if (a.startsWith(amount) && !a.equals(amount)) amounts.add(new Suggestion(range, a));
+		return CompletableFuture.completedFuture(new Suggestions(range, amounts));
 	}
 
 	/** Suggests the item's id, with its name as the tooltip when the item list knows it. */

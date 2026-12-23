@@ -118,10 +118,13 @@ public class FancyBarsMod implements ClientModInitializer {
 		dev.fancybars.hud.ArmorHud.init();
 		dev.fancybars.util.Perf.init();
 		dev.fancybars.hud.PetHud.init();
+		dev.fancybars.hud.GummyHud.init();
+		dev.fancybars.items.GlintCustomizer.init();
 		dev.fancybars.hud.CompactTabList.init();
 		dev.fancybars.hud.IslandScoreboard.init();
 		dev.fancybars.hud.Fullbright.init();
 		dev.fancybars.util.gui.Chroma.init();
+		dev.fancybars.items.ItemOutline.init();
 		dev.fancybars.util.gui.SharpItem.init();
 		dev.fancybars.util.SkyblockLocation.onLocationChange(dev.fancybars.hud.PerformanceHud::reset);
 		dev.fancybars.mining.Commissions.init();
@@ -148,6 +151,9 @@ public class FancyBarsMod implements ClientModInitializer {
 		dev.fancybars.items.EquipmentDisplay.init();
 		dev.fancybars.kuudra.KuudraKick.init();
 		dev.fancybars.items.RareDropEffect.init();
+		dev.fancybars.combat.VoidgloomLasers.init();
+		dev.fancybars.combat.EndProtectorAlert.init();
+		dev.fancybars.combat.BossTagHud.init();
 
 		// /sgu (or /SGU) opens the mod
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> {

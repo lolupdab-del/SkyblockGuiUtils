@@ -346,7 +346,7 @@ public final class Theme {
 
 	/** Hairline border colour for HUD boxes (neutral grey, or your accent dimmed with Custom Colors). */
 	public static int hudLine() {
-		return customColors() ? hudAccent(0.4f, 255) : 0xFF26282E;
+		return customColors() ? hudAccent(0.4f, 255) : 0xFF222A56;
 	}
 
 	/** Secondary HUD text (artists, labels). */
@@ -424,41 +424,41 @@ public final class Theme {
 	public static final int BRAND_BLUE = 0xFF7CC8FF;
 
 	static {
-		NIGHT.put(0x271A1F, 0x0E0F12);
-		NIGHT.put(0x2D1E24, 0x121418);
-		NIGHT.put(0x24181D, 0x0C0D10);
-		NIGHT.put(0x49313B, 0x26282E);
-		NIGHT.put(0x332229, 0x121418);
-		NIGHT.put(0x4F3641, 0x1F2126);
-		NIGHT.put(0x3F2A33, 0x17191E);
-		NIGHT.put(0x39282F, 0x15171B);
-		NIGHT.put(0x47323A, 0x1C1E23);
-		NIGHT.put(0x2B1F24, 0x111216);
-		NIGHT.put(0x5A3A48, 0x1D2030);
-		NIGHT.put(0x422D36, 0x1F2126);
-		NIGHT.put(0x312128, 0x14161A);
-		NIGHT.put(0x3A272F, 0x17191D);
-		NIGHT.put(0x573D48, 0x26282E);
-		NIGHT.put(0x684A57, 0x33363E);
-		NIGHT.put(0x36232B, 0x15171B);
-		NIGHT.put(0x22161B, 0x0C0D10);
-		NIGHT.put(0x201318, 0x0A0B0E);
-		NIGHT.put(0x6B4E5A, 0x3A3D46);
-		NIGHT.put(0x1C1216, 0x08090B);
-		NIGHT.put(0xFF8FC8, 0x7C8CFF);
-		NIGHT.put(0xFFC4E1, 0xC5CCFF);
-		NIGHT.put(0xD6448F, 0x5560E0);
-		NIGHT.put(0xFFAED6, 0xA3ADFF);
-		NIGHT.put(0xAF3D78, 0x4A55B8);
-		NIGHT.put(0xC47CA6, 0x3A3F55);
-		NIGHT.put(0x52233A, 0x1A1D33);
-		NIGHT.put(0x6C2B4C, 0x262A4A);
-		NIGHT.put(0xF7EEF2, 0xECECF1);
-		NIGHT.put(0xEED8E2, 0xC8CCD6);
-		NIGHT.put(0xC2A2B0, 0x8A8F9C);
-		NIGHT.put(0x79606A, 0x4B4F59);
-		NIGHT.put(0x2A0B1B, 0x0E0F12);
-		NIGHT.put(0xC9CCE0, 0xC8CCD6);
+		NIGHT.put(0x271A1F, 0x0A0D20);
+		NIGHT.put(0x2D1E24, 0x0E122C);
+		NIGHT.put(0x24181D, 0x080A1A);
+		NIGHT.put(0x49313B, 0x222A56);
+		NIGHT.put(0x332229, 0x0E122C);
+		NIGHT.put(0x4F3641, 0x1A2148);
+		NIGHT.put(0x3F2A33, 0x141A3A);
+		NIGHT.put(0x39282F, 0x121733);
+		NIGHT.put(0x47323A, 0x181E42);
+		NIGHT.put(0x2B1F24, 0x0C1028);
+		NIGHT.put(0x5A3A48, 0x1F2A66);
+		NIGHT.put(0x422D36, 0x1A2148);
+		NIGHT.put(0x312128, 0x10142F);
+		NIGHT.put(0x3A272F, 0x131836);
+		NIGHT.put(0x573D48, 0x222A56);
+		NIGHT.put(0x684A57, 0x2E3870);
+		NIGHT.put(0x36232B, 0x121733);
+		NIGHT.put(0x22161B, 0x080A1A);
+		NIGHT.put(0x201318, 0x070915);
+		NIGHT.put(0x6B4E5A, 0x37417C);
+		NIGHT.put(0x1C1216, 0x04060F);
+		NIGHT.put(0xFF8FC8, 0x4D63F0);
+		NIGHT.put(0xFFC4E1, 0xB8C2FF);
+		NIGHT.put(0xD6448F, 0x3448D8);
+		NIGHT.put(0xFFAED6, 0x8A9CFF);
+		NIGHT.put(0xAF3D78, 0x2E3DA8);
+		NIGHT.put(0xC47CA6, 0x2C3462);
+		NIGHT.put(0x52233A, 0x141B44);
+		NIGHT.put(0x6C2B4C, 0x1E2660);
+		NIGHT.put(0xF7EEF2, 0xEEF0FF);
+		NIGHT.put(0xEED8E2, 0xC4C9E6);
+		NIGHT.put(0xC2A2B0, 0x8389AD);
+		NIGHT.put(0x79606A, 0x454A6A);
+		NIGHT.put(0x2A0B1B, 0x0A0D20);
+		NIGHT.put(0xC9CCE0, 0xC4C9E6);
 	}
 
 
@@ -558,7 +558,9 @@ public final class Theme {
 			else if (TEXT_KEYS.contains(k)) out = retint(v, textRef, c.themeText);
 			else if (k == 0x2A0B1B) out = rgb(hsl(accentNow)[0], 0.6f, 0.08f); // text on accent buttons
 			else out = retint(v, surfaceRef, c.themeBackground);
-			CUSTOM.put(k, out);
+			// a shade worked out from your colours can land on the chroma mark by chance and be drawn rainbow (hovered
+			// buttons, switch outlines); only the rainbow options may mark theme colours
+			CUSTOM.put(k, Chroma.unmark(out));
 		}
 	}
 
@@ -575,7 +577,7 @@ public final class Theme {
 	/** HUD panel background: the element's base opacity times the HUD Opacity setting. */
 	public static int hudBg(float baseAlpha, int alpha) {
 		dev.fancybars.config.FancyBarsConfig c = cfg();
-		int bg = customColors() ? c.themeBackground : 0x0E0F12;
+		int bg = Chroma.unmark(customColors() ? c.themeBackground : 0x0A0D20);
 		int a = Math.round(Math.clamp(alpha * baseAlpha * c.hudOpacity, 0, 255));
 		return a << 24 | bg & 0xFFFFFF;
 	}
@@ -588,7 +590,7 @@ public final class Theme {
 	/** HUD main text colour. */
 	public static int hudText(int alpha) {
 		dev.fancybars.config.FancyBarsConfig c = cfg();
-		return alpha << 24 | (c.customColors ? c.themeText : 0xFFFFFF) & 0xFFFFFF;
+		return alpha << 24 | Chroma.unmark(c.customColors ? c.themeText : 0xFFFFFF) & 0xFFFFFF;
 	}
 
 	/** The colour to actually draw: theme colours turn night blue (or your custom colours). Alpha is kept. */
@@ -623,15 +625,24 @@ public final class Theme {
 
 	/** The SkyblockGuiUtils name in its gradient (vanilla font). */
 	public static MutableComponent brand() {
-		// the name always uses the icon's colours (custom theme colours don't change it)
-		// default: a gradient taken from the snow leopard icon: snow white fur → silver → the slate blue background
+		// the name always uses the icon's colours (custom theme colours don't change it):
+		// "Skyblock" in pale moonlight blue, "GuiUtils" in the eye's glowing blue, and a soft band of light that sweeps
+		// across it every few seconds, like the glow around the eye
 		String name = "SkyblockGuiUtils";
-		int[] stops = {0xFFF6F4F4, 0xFFB8B4B6, 0xFF7E93B8};
+		int split = 8;
+		float sweep = -6;
+		if (animationsEnabled()) {
+			float cycle = (Util.getMillis() % 4500) / 4500f;
+			sweep = cycle * (name.length() + 12) - 6; // spends a while off the ends, so it isn't constantly moving
+		}
 		MutableComponent out = Component.empty();
 		for (int i = 0; i < name.length(); i++) {
-			float t = i / (float) (name.length() - 1) * (stops.length - 1);
-			int seg = Math.min(stops.length - 2, (int) t);
-			int c = lerpRgbRaw(stops[seg], stops[seg + 1], t - seg);
+			int c = i < split
+					? lerpRgbRaw(0xE9ECFF, 0xB4BFFF, i / (float) (split - 1))
+					: lerpRgbRaw(0x93A3FF, 0x5D74F7, (i - split) / (float) (name.length() - split - 1));
+			float glow = Math.max(0, 1 - Math.abs(i - sweep) / 2.5f);
+			if (glow > 0) c = lerpRgbRaw(c, 0xFFFFFF, glow * 0.75f);
+			if ((c & 0xFFFFFF) == Chroma.TEXT_MARK) c ^= 1; // never the chroma text colour
 			out.append(Component.literal(String.valueOf(name.charAt(i))).withColor(c & 0xFFFFFF));
 		}
 		return out;

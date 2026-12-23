@@ -1396,6 +1396,132 @@ public interface MovableElement {
 		}
 	};
 
+	MovableElement BOSS_TAG = new MovableElement() {
+		@Override
+		public float[] rect(int screenW, int screenH) {
+			float[] pos = dev.fancybars.combat.BossTagHud.position(screenW, screenH);
+			int[] size = dev.fancybars.combat.BossTagHud.size(true);
+			float s = scale();
+			return new float[]{pos[0], pos[1], size[0] * s, size[1] * s};
+		}
+
+		@Override
+		public void drawPreview(GuiGraphicsExtractor graphics, int screenW, int screenH) {
+			float[] pos = dev.fancybars.combat.BossTagHud.position(screenW, screenH);
+			dev.fancybars.combat.BossTagHud.renderAt(graphics, pos[0], pos[1], scale(), enabled() ? 1 : 0.35f, true);
+		}
+
+		@Override
+		public void moveTo(float x, float y, int screenW, int screenH) {
+			FancyBarsConfig c = FancyBarsConfig.get();
+			float[] r = rect(screenW, screenH);
+			c.bossTagX = Math.clamp(x, 0, Math.max(0, screenW - r[2])) / screenW;
+			c.bossTagY = Math.clamp(y, 0, Math.max(0, screenH - r[3])) / screenH;
+		}
+
+		@Override
+		public float scale() {
+			return FancyBarsConfig.get().bossTagScale;
+		}
+
+		@Override
+		public void setScale(float scale) {
+			FancyBarsConfig.get().bossTagScale = scale;
+		}
+
+		@Override
+		public boolean enabled() {
+			return FancyBarsConfig.get().bossTagEnabled;
+		}
+
+		@Override
+		public void setEnabled(boolean enabled) {
+			FancyBarsConfig.get().bossTagEnabled = enabled;
+		}
+
+		@Override
+		public void reset() {
+			FancyBarsConfig c = FancyBarsConfig.get();
+			c.bossTagX = -1;
+			c.bossTagY = -1;
+			c.bossTagScale = 1;
+			FancyBarsConfig.save();
+		}
+
+		@Override
+		public Component name() {
+			return Component.translatable("fancybars.editor.element.bossTag");
+		}
+
+		@Override
+		public boolean snapsToCenter() {
+			return true;
+		}
+	};
+
+	MovableElement GUMMY = new MovableElement() {
+		@Override
+		public float[] rect(int screenW, int screenH) {
+			float[] pos = dev.fancybars.hud.GummyHud.position(screenW, screenH);
+			int[] size = dev.fancybars.hud.GummyHud.size(true);
+			float s = scale();
+			return new float[]{pos[0], pos[1], size[0] * s, size[1] * s};
+		}
+
+		@Override
+		public void drawPreview(GuiGraphicsExtractor graphics, int screenW, int screenH) {
+			float[] pos = dev.fancybars.hud.GummyHud.position(screenW, screenH);
+			dev.fancybars.hud.GummyHud.renderAt(graphics, pos[0], pos[1], scale(), enabled() ? 1 : 0.35f, true);
+		}
+
+		@Override
+		public void moveTo(float x, float y, int screenW, int screenH) {
+			FancyBarsConfig c = FancyBarsConfig.get();
+			float[] r = rect(screenW, screenH);
+			c.gummyX = Math.clamp(x, 0, Math.max(0, screenW - r[2])) / screenW;
+			c.gummyY = Math.clamp(y, 0, Math.max(0, screenH - r[3])) / screenH;
+		}
+
+		@Override
+		public float scale() {
+			return FancyBarsConfig.get().gummyScale;
+		}
+
+		@Override
+		public void setScale(float scale) {
+			FancyBarsConfig.get().gummyScale = scale;
+		}
+
+		@Override
+		public boolean enabled() {
+			return FancyBarsConfig.get().gummyEnabled;
+		}
+
+		@Override
+		public void setEnabled(boolean enabled) {
+			FancyBarsConfig.get().gummyEnabled = enabled;
+		}
+
+		@Override
+		public void reset() {
+			FancyBarsConfig c = FancyBarsConfig.get();
+			c.gummyX = -1;
+			c.gummyY = -1;
+			c.gummyScale = 1;
+			FancyBarsConfig.save();
+		}
+
+		@Override
+		public Component name() {
+			return Component.translatable("fancybars.editor.element.gummy");
+		}
+
+		@Override
+		public boolean snapsToCenter() {
+			return false;
+		}
+	};
+
 
 	/** Chest Value: only shows in containers, so like the Item List it has its own Edit GUI and isn't in {@link #ALL}. */
 	MovableElement CHEST_VALUE = new MovableElement() {
@@ -1686,5 +1812,5 @@ public interface MovableElement {
 	};
 
 
-	MovableElement[] ALL = {HELD_ITEM, SECRETS, ACTION_BAR, RARE_DROPS, INVENTORY, KEYSTROKES, COMMISSIONS, GHOSTS, FORGE, BESTIARY, WALL_LICKER, TITLE, BOSS_BAR, HOTBAR, SPOTIFY, MELODY, TERM_INFO, PERFORMANCE, ARMOR, PET, SCOREBOARD, PICKAXE_ABILITY, CLOCK};
+	MovableElement[] ALL = {HELD_ITEM, SECRETS, ACTION_BAR, RARE_DROPS, INVENTORY, KEYSTROKES, COMMISSIONS, GHOSTS, FORGE, BESTIARY, WALL_LICKER, TITLE, BOSS_BAR, HOTBAR, SPOTIFY, MELODY, TERM_INFO, PERFORMANCE, ARMOR, PET, GUMMY, BOSS_TAG, SCOREBOARD, PICKAXE_ABILITY, CLOCK};
 }

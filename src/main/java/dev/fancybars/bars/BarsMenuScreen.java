@@ -423,7 +423,7 @@ public class BarsMenuScreen extends Screen {
 	}
 
 	/** Settings that turn a whole feature on or off (as opposed to the first option of a feature). */
-	private static final java.util.Set<String> FEATURE_SWITCHES = java.util.Set.of("enableBars", "rarityBackground", "chestValue",
+	private static final java.util.Set<String> FEATURE_SWITCHES = java.util.Set.of("enableBars", "rarityBackground", "rarityOutline", "chestValue",
 			"glowingDroppedItems", "etherwarpOutline", "screenImagesInScreens", "swordBlock", "titlesShown", "bossBarShown",
 			"storageOverlay", "enableVanillaStyleManaBar");
 
@@ -656,6 +656,11 @@ public class BarsMenuScreen extends Screen {
 				list.add(new ValueCycleItem("rarityBackgroundStyle", new int[]{0, 1, 4, 2, 3}, () -> config.rarityBackgroundStyle,
 						value -> config.rarityBackgroundStyle = value, dev.fancybars.items.RarityBackground::styleName));
 				list.add(new SliderItem("rarityBackgroundOpacity", 0.05f, 1, 0.01f, true, () -> config.rarityBackgroundOpacity, value -> config.rarityBackgroundOpacity = value));
+				list.add(new HeaderItem(Component.translatable("fancybars.rarityOutline.title"), null));
+				list.add(new ToggleItem("rarityOutline", () -> config.rarityOutline, value -> config.rarityOutline = value));
+				list.add(new ToggleItem("rarityOutlineHotbar", () -> config.rarityOutlineHotbar, value -> config.rarityOutlineHotbar = value));
+				list.add(new SliderItem("rarityOutlineThickness", 0.25f, 1.5f, 0.25f, false, () -> config.rarityOutlineThickness, value -> config.rarityOutlineThickness = value));
+				list.add(new SliderItem("rarityOutlineOpacity", 0.05f, 1, 0.01f, true, () -> config.rarityOutlineOpacity, value -> config.rarityOutlineOpacity = value));
 				list.add(new HeaderItem(Component.translatable("fancybars.chestValue.title"), null));
 				list.add(new ToggleItem("chestValue", () -> config.chestValue, value -> config.chestValue = value));
 				list.add(new ToggleItem("chestValueOwnInventory", () -> config.chestValueOwnInventory, value -> config.chestValueOwnInventory = value));
@@ -736,6 +741,55 @@ public class BarsMenuScreen extends Screen {
 									dev.fancybars.items.Customization.clearCaches();
 									FancyBarsConfig.save();
 								})))));
+				list.add(new HeaderItem(Component.translatable("fancybars.glint.title"), Component.translatable("fancybars.glint.hint")));
+				list.add(new GlintPreviewItem());
+				list.add(new ToggleItem("glintCustom", () -> config.glintCustom, value -> {
+					config.glintCustom = value;
+					dev.fancybars.items.GlintCustomizer.changed();
+				}));
+				List<String> glintTextures = dev.fancybars.items.GlintCustomizer.textures();
+				int[] glintIndexes = new int[glintTextures.size()];
+				for (int i = 0; i < glintIndexes.length; i++) glintIndexes[i] = i;
+				list.add(new ValueCycleItem("glintTexture", glintIndexes, () -> Math.max(0, glintTextures.indexOf(config.glintTexture)), value -> {
+					config.glintTexture = glintTextures.get(value);
+					dev.fancybars.items.GlintCustomizer.changed();
+				}, v -> Component.literal(dev.fancybars.items.GlintCustomizer.label(glintTextures.get(v)))));
+				list.add(new ValueCycleItem("glintColorMode", new int[]{0, 1, 2}, () -> config.glintColorMode, value -> {
+					config.glintColorMode = value;
+					dev.fancybars.items.GlintCustomizer.changed();
+				}, v -> Component.translatable("fancybars.glint.colorMode." + v)));
+				list.add(new SwatchItem("glintColor", () -> new Color(config.glintColor, false), color -> {
+					config.glintColor = color.getRGB() & 0xFFFFFF;
+					dev.fancybars.items.GlintCustomizer.changed();
+				}));
+				list.add(new SliderItem("glintStrength", 0, 3, 0.05f, true, () -> config.glintStrength, value -> {
+					config.glintStrength = value;
+					dev.fancybars.items.GlintCustomizer.changed();
+				}));
+				list.add(new SliderItem("glintSpeed", 0, 5, 0.05f, true, () -> config.glintSpeed, value -> config.glintSpeed = value));
+				list.add(new SliderItem("glintSize", 0.25f, 4, 0.05f, true, () -> config.glintSize, value -> config.glintSize = value));
+				list.add(new ToggleItem("glintArmor", () -> config.glintArmor, value -> {
+					config.glintArmor = value;
+					dev.fancybars.items.GlintCustomizer.changed();
+				}));
+				list.add(new ButtonRowItem(
+						new ModernButton(10, 20, Component.translatable("fancybars.glint.openFolder"), ModernButton.Style.PRIMARY, dev.fancybars.items.GlintCustomizer::openFolder),
+						new ModernButton(10, 20, Component.translatable("fancybars.glint.reload"), () -> {
+							dev.fancybars.items.GlintCustomizer.changed();
+							rebuildNextTick = true;
+						}),
+						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.reset"), () -> {
+							config.glintTexture = "vanilla";
+							config.glintColorMode = 0;
+							config.glintColor = 0x8A5CFF;
+							config.glintStrength = 1;
+							config.glintSpeed = 1;
+							config.glintSize = 1;
+							config.glintArmor = true;
+							dev.fancybars.items.GlintCustomizer.changed();
+							FancyBarsConfig.save();
+							rebuildNextTick = true;
+						})));
 			}
 			case GIFS -> {
 				list.add(new HeaderItem(Component.translatable("fancybars.category.gifs"), null));
@@ -906,6 +960,12 @@ public class BarsMenuScreen extends Screen {
 				list.add(new ButtonRowItem(
 						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.move"), ModernButton.Style.PRIMARY, () -> minecraft.gui.setScreen(BarEditorScreen.only(BarsMenuScreen.this, MovableElement.ARMOR))),
 						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.reset"), () -> MovableElement.ARMOR.reset())));
+				list.add(new HeaderItem(Component.translatable("fancybars.gummy.title"), null));
+				list.add(new ToggleItem("gummyEnabled", () -> config.gummyEnabled, value -> config.gummyEnabled = value));
+				list.add(new ToggleItem("gummyBackground", () -> config.gummyBackground, value -> config.gummyBackground = value));
+				list.add(new ButtonRowItem(
+						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.move"), ModernButton.Style.PRIMARY, () -> minecraft.gui.setScreen(BarEditorScreen.only(BarsMenuScreen.this, MovableElement.GUMMY))),
+						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.reset"), () -> MovableElement.GUMMY.reset())));
 				list.add(new HeaderItem(Component.translatable("fancybars.pet.title"), null));
 				list.add(new ToggleItem("petEnabled", () -> config.petEnabled, value -> config.petEnabled = value));
 				list.add(new ToggleItem("petBackground", () -> config.petBackground, value -> config.petBackground = value));
@@ -1028,6 +1088,19 @@ public class BarsMenuScreen extends Screen {
 				}
 			}
 			case COMBAT -> {
+				list.add(new HeaderItem(Component.translatable("fancybars.voidgloomLasers.title"), Component.translatable("fancybars.voidgloomLasers.hint")));
+				list.add(new ToggleItem("voidgloomLasers", () -> config.voidgloomLasers, value -> config.voidgloomLasers = value));
+				list.add(new ToggleItem("voidgloomLasersOwnOnly", () -> config.voidgloomLasersOwnOnly, value -> config.voidgloomLasersOwnOnly = value));
+				list.add(new SliderItem("voidgloomLasersScale", 1, 5, 0.25f, false, () -> config.voidgloomLasersScale, value -> config.voidgloomLasersScale = value));
+				list.add(new HeaderItem(Component.translatable("fancybars.endProtectorAlert.title"), Component.translatable("fancybars.endProtectorAlert.hint")));
+				list.add(new ToggleItem("endProtectorAlert", () -> config.endProtectorAlert, value -> config.endProtectorAlert = value));
+				list.add(new HeaderItem(Component.translatable("fancybars.bossTag.title"), Component.translatable("fancybars.bossTag.hint")));
+				list.add(new ToggleItem("bossTagEnabled", () -> config.bossTagEnabled, value -> config.bossTagEnabled = value));
+				list.add(new ToggleItem("bossTagBackground", () -> config.bossTagBackground, value -> config.bossTagBackground = value));
+				list.add(new ToggleItem("bossTagShowOwner", () -> config.bossTagShowOwner, value -> config.bossTagShowOwner = value));
+				list.add(new ButtonRowItem(
+						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.move"), ModernButton.Style.PRIMARY, () -> minecraft.gui.setScreen(BarEditorScreen.only(BarsMenuScreen.this, MovableElement.BOSS_TAG))),
+						new ModernButton(10, 20, Component.translatable("fancybars.heldItem.reset"), () -> MovableElement.BOSS_TAG.reset())));
 				list.add(new HeaderItem(Component.translatable("fancybars.category.bestiary"), null));
 				list.add(new ToggleItem("bestiaryEnabled", () -> config.bestiaryEnabled, value -> config.bestiaryEnabled = value));
 				list.add(new ToggleItem("bestiaryBackground", () -> config.bestiaryBackground, value -> config.bestiaryBackground = value));
@@ -1192,6 +1265,7 @@ public class BarsMenuScreen extends Screen {
 				list.add(new ToggleItem("hideAbsorptionHearts", () -> config.hideAbsorptionHearts, value -> config.hideAbsorptionHearts = value));
 				list.add(new ToggleItem("hideVanillaHunger", () -> config.hideVanillaHunger, value -> config.hideVanillaHunger = value));
 				list.add(new ToggleItem("hideVanillaArmor", () -> config.hideVanillaArmor, value -> config.hideVanillaArmor = value));
+				list.add(new ToggleItem("hideInventoryEffects", () -> config.hideInventoryEffects, value -> config.hideInventoryEffects = value));
 				list.add(new HeaderItem(Component.translatable("fancybars.category.titles"), null));
 				list.add(new ToggleItem("titlesShown", () -> config.titlesShown, value -> config.titlesShown = value));
 				list.add(new ButtonRowItem(
@@ -1311,16 +1385,16 @@ public class BarsMenuScreen extends Screen {
 				list.add(new SliderItem("backdropDarkness", 0, 1, 0.01f, true, () -> config.backdropDarkness, value -> config.backdropDarkness = value));
 				list.add(new ButtonRowItem(new ModernButton(10, 20, Component.translatable("fancybars.appearance.reset"), () -> {
 					config.customColors = false;
-					config.themeAccent = 0x7C8CFF;
-					config.themeBackground = 0x0E0F12;
-					config.themeText = 0xECECF1;
+					config.themeAccent = 0x4D63F0;
+					config.themeBackground = 0x0A0D20;
+					config.themeText = 0xEEF0FF;
 					config.panelOpacity = 1;
 					config.hudOpacity = 1;
 					config.cornerRoundness = 1;
 					config.backdropDarkness = 0.4f;
 					config.borderThickness = 1;
 					config.customBorder = false;
-					config.borderColor = 0x7C8CFF;
+					config.borderColor = 0x4D63F0;
 					config.borderOpacity = 0.6f;
 					config.hudBorders = true;
 					config.textHudBackgrounds = false;
@@ -2532,6 +2606,43 @@ public class BarsMenuScreen extends Screen {
 		}
 	}
 
+	/** A few glinting items so changes to the enchant glint show right away. */
+	private class GlintPreviewItem extends Item {
+		private final List<net.minecraft.world.item.ItemStack> stacks = new ArrayList<>();
+
+		GlintPreviewItem() {
+			this.height = 46;
+			this.searchable = true;
+			this.searchText = "enchant glint preview";
+			for (net.minecraft.world.item.Item item : new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.DIAMOND_SWORD,
+					net.minecraft.world.item.Items.DIAMOND_CHESTPLATE, net.minecraft.world.item.Items.ENCHANTED_BOOK,
+					net.minecraft.world.item.Items.BOW, net.minecraft.world.item.Items.GOLDEN_APPLE, net.minecraft.world.item.Items.NETHERITE_PICKAXE}) {
+				net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+				stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+				stacks.add(stack);
+			}
+		}
+
+		@Override
+		void layout(int x, int y, int w) {}
+
+		@Override
+		void render(GuiGraphicsExtractor graphics, int x, int y, int w, int mouseX, int mouseY) {
+			row(graphics, x, y, w, height, false);
+			float s = 2;
+			float step = 16 * s + 10;
+			float startX = x + (w - (stacks.size() * step - 10)) / 2f;
+			for (int i = 0; i < stacks.size(); i++) {
+				var pose = graphics.pose();
+				pose.pushMatrix();
+				pose.translate(startX + i * step, y + (height - 16 * s) / 2f - 1);
+				pose.scale(s, s);
+				graphics.item(stacks.get(i), 0, 0);
+				pose.popMatrix();
+			}
+		}
+	}
+
 	private class SecretsPreviewItem extends Item {
 		SecretsPreviewItem() {
 			this.height = 40;
@@ -3041,7 +3152,7 @@ public class BarsMenuScreen extends Screen {
 	private class PresetItem extends Item {
 		private static final String[] NAMES = {"night", "ocean", "forest", "crimson", "sunset", "purple", "sakura", "mono"};
 		private static final int[][] COLORS = {
-				{0x7C8CFF, 0x0E0F12, 0xECECF1}, {0x3FD0E0, 0x06202A, 0xE6F7FA}, {0x5ED17A, 0x0B1F14, 0xE8F5EC}, {0xFF5A6A, 0x220A10, 0xFBEAEC},
+				{0x4D63F0, 0x0A0D20, 0xEEF0FF}, {0x3FD0E0, 0x06202A, 0xE6F7FA}, {0x5ED17A, 0x0B1F14, 0xE8F5EC}, {0xFF5A6A, 0x220A10, 0xFBEAEC},
 				{0xFF9F45, 0x25120A, 0xFFF1E6}, {0xB57CFF, 0x170E2A, 0xF1EAFF}, {0xFF8FC8, 0x25121C, 0xFBEFF5}, {0xD0D0D0, 0x141414, 0xF2F2F2}};
 		private static final int SIZE = 18;
 

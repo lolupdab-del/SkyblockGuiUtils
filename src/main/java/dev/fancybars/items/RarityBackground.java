@@ -23,9 +23,9 @@ import dev.fancybars.util.SkyblockLocation;
 public final class RarityBackground {
 	/**
 	 * A rarity line, e.g. "LEGENDARY DUNGEON SWORD", "SHINY EPIC", or "a MYTHIC SWORD a" when recombobulated (the a's are
-	 * the obfuscated marks). Case-sensitive and the whole line, so description text like "RARE REWARD!" doesn't count.
+	 * the obfuscated marks), or "LEGENDARY COMBAT SHARD (ID L54)" on attribute shards. Case-sensitive and the whole line, so description text like "RARE REWARD!" doesn't count.
 	 */
-	private static final Pattern RARITY = Pattern.compile("^(?:[a-z] )?(?:SHINY )?(VERY SPECIAL|UNCOMMON|COMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)(?: [A-Z][A-Z ]*)?(?: [a-z])?$");
+	private static final Pattern RARITY = Pattern.compile("^(?:[a-z] )?(?:SHINY )?(VERY SPECIAL|UNCOMMON|COMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)(?: [A-Z][A-Z ]*)?(?: \\(ID [A-Z]+\\d+\\))?(?: [a-z])?$");
 	/** Pets have no rarity line: their rarity is the colour of the name after "[Lvl N]". */
 	private static final Pattern PET_NAME = Pattern.compile("^[^\\[]*\\[Lvl \\d+] .+");
 	private static final int[] LEGACY = {0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
@@ -61,9 +61,19 @@ public final class RarityBackground {
 			}
 		}
 		if (color == -1) color = petColor(stack.getHoverName());
+		if (color == -1) {
+			// shards in menus don't always have their rarity line
+			AttributeShards.Shard shard = AttributeShards.of(stack);
+			if (shard != null) color = color(shard.rarity());
+		}
 		if (CACHE.size() > 4000) CACHE.clear();
 		CACHE.put(stack, color);
 		return color;
+	}
+
+	/** The colour (RGB) of a rarity by name ("LEGENDARY"), white if unknown. */
+	public static int color(String rarity) {
+		return COLORS.getOrDefault(rarity, 0xFFFFFF);
 	}
 
 	/** For "[Lvl 100] Golden Dragon" style names: the colour the pet's name is written in, else -1. */
@@ -96,7 +106,7 @@ public final class RarityBackground {
 		return found[0];
 	}
 
-	/** Draws the background behind the 16x16 item at x, y if it's turned on and the item has a rarity. */
+	/** Draws the background and outline of the item about to be drawn at x, y, if they are turned on and it has a rarity. */
 	public static void draw(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, boolean hotbar) {
 		long perf = dev.fancybars.util.Perf.begin();
 		drawInner(graphics, stack, x, y, hotbar);
@@ -105,9 +115,19 @@ public final class RarityBackground {
 
 	private static void drawInner(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, boolean hotbar) {
 		FancyBarsConfig c = FancyBarsConfig.get();
-		if (!c.rarityBackground || hotbar && !c.rarityBackgroundHotbar || !SkyblockLocation.isOnSkyblock()) return;
+		boolean background = c.rarityBackground && (!hotbar || c.rarityBackgroundHotbar);
+		boolean outline = c.rarityOutline && (!hotbar || c.rarityOutlineHotbar);
+		if (!background && !outline || !SkyblockLocation.isOnSkyblock()) return;
 		int rgb = colorOf(stack);
 		if (rgb == -1) return;
+		if (background) drawBackground(graphics, c, rgb, x, y);
+		if (outline) {
+			int alpha = Math.round(Math.clamp(c.rarityOutlineOpacity, 0f, 1f) * 255);
+			ItemOutline.add(graphics, x, y, alpha << 24 | rgb, Math.clamp(c.rarityOutlineThickness, 0.25f, 1.5f));
+		}
+	}
+
+	private static void drawBackground(GuiGraphicsExtractor graphics, FancyBarsConfig c, int rgb, int x, int y) {
 		int alpha = Math.round(Math.clamp(c.rarityBackgroundOpacity, 0f, 1f) * 255);
 		int color = alpha << 24 | rgb;
 		switch (c.rarityBackgroundStyle) {

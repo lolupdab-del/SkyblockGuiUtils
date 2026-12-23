@@ -178,9 +178,10 @@ public final class ItemValue {
 		if (stack.isEmpty()) return -1;
 		CompoundTag data = ((dev.fancybars.mixin.CustomDataAccessor) (Object) stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).getTag();
 		String id = data.getStringOr("id", "");
-		if (id.isEmpty()) return -1;
-		String apiId = apiId(id, data);
-		int count = Math.max(1, stack.getCount());
+		AttributeShards.Shard shard = AttributeShards.of(stack);
+		if (id.isEmpty() && shard == null) return -1;
+		String apiId = shard != null ? shard.bazaarId() : apiId(id, data);
+		int count = shard != null ? AttributeShards.count(stack) : Math.max(1, stack.getCount());
 		double[] bz = bazaar.get(apiId);
 		if (bz != null) return Double.isNaN(bz[0]) ? -1 : bz[0] * count;
 		if (!itemData.isEmpty()) {
@@ -209,6 +210,8 @@ public final class ItemValue {
 		if (stack.isEmpty()) return "";
 		CompoundTag data = ((dev.fancybars.mixin.CustomDataAccessor) (Object) stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).getTag();
 		String id = data.getStringOr("id", "");
+		AttributeShards.Shard shard = AttributeShards.of(stack);
+		if (shard != null) return shard.bazaarId();
 		return id.isEmpty() ? "" : apiId(id, data);
 	}
 
@@ -228,9 +231,11 @@ public final class ItemValue {
 		if (!config.itemValueEnabled || !SkyblockLocation.isOnSkyblock() || stack.isEmpty()) return;
 		CompoundTag data = ((dev.fancybars.mixin.CustomDataAccessor) (Object) stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).getTag();
 		String id = data.getStringOr("id", "");
-		if (id.isEmpty()) return;
-		String apiId = apiId(id, data);
-		int count = Math.max(1, stack.getCount());
+		// shards all have the same id, and can come without one in menus
+		AttributeShards.Shard shard = AttributeShards.of(stack);
+		if (id.isEmpty() && shard == null) return;
+		String apiId = shard != null ? shard.bazaarId() : apiId(id, data);
+		int count = shard != null ? AttributeShards.count(stack) : Math.max(1, stack.getCount());
 
 		double[] bz = bazaar.get(apiId);
 		if (config.itemValueBazaar && bz != null) {

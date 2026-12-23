@@ -239,7 +239,9 @@ public final class RareDropTracker {
 	public static ItemStack icon(String item) {
 		return ICONS.computeIfAbsent(item, name -> {
 			RareItem known = find(name);
-			return known != null ? known.icon().get() : new ItemStack(Items.CHEST);
+			if (known != null) return known.icon().get();
+			var shard = dev.fancybars.items.AttributeShards.byName(name);
+			return shard != null ? dev.fancybars.items.AttributeShards.icon(shard) : new ItemStack(Items.CHEST);
 		});
 	}
 

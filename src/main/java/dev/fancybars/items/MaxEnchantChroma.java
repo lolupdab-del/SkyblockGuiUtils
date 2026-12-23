@@ -52,6 +52,9 @@ public final class MaxEnchantChroma {
 		});
 	}
 
+	/** Strong, Hardened, Vivacious (Ferocious) and Vampiric Vitality. */
+	private static final java.util.Set<String> KUUDRA_VITALITY = java.util.Set.of("strong_mana", "hardened_mana", "ferocious_mana", "mana_vampire");
+
 	private static Map<String, Object[]> enchants() {
 		if (enchants == null) {
 			enchants = new HashMap<>();
@@ -86,7 +89,8 @@ public final class MaxEnchantChroma {
 			int level = ench.getIntOr(key, 0);
 			boolean ultimate = id.startsWith("ultimate_");
 			int max = (Integer) info[1];
-			boolean belowMax = !ultimate && max > 1 && level == max - 1;
+			// Kuudra's vitality enchants (max 10) only drop at 5+, so 5 to 9 all count as "one below max"
+			boolean belowMax = !ultimate && max > 1 && (level == max - 1 || KUUDRA_VITALITY.contains(id) && level >= 5 && level < max);
 			if (!ultimate && level < max && !(belowMax && c.enchantBelowMax)) continue;
 			int color = belowMax ? c.enchantBelowMaxColor & 0xFFFFFF : ultimate ? colorFor(c.enchantUltStyle, c.enchantUltColor, Chroma.TEXT_MARK_CUSTOM_ULTIMATE)
 					: colorFor(c.enchantMaxStyle, c.enchantMaxColor, Chroma.TEXT_MARK_CUSTOM_ENCHANT);

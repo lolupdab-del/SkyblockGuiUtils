@@ -73,6 +73,12 @@ public class FancyBarsConfig {
 	/** 0 square, 1 rounded, 2 outline, 3 gradient, 4 circle. */
 	public int rarityBackgroundStyle = 1;
 	public float rarityBackgroundOpacity = 0.45f;
+	/** Item Rarity Outline: an outline around the item itself (any model, texture pack or head) in its rarity colour. */
+	public boolean rarityOutline = false;
+	public boolean rarityOutlineHotbar = true;
+	/** In GUI pixels; an item is 16 wide. */
+	public float rarityOutlineThickness = 1;
+	public float rarityOutlineOpacity = 1;
 	/** Ether Transmission outline: outlines where etherwarp will take you while sneaking. */
 	public boolean etherwarpOutline = true;
 	public boolean etherwarpShowInvalid = true;
@@ -89,6 +95,20 @@ public class FancyBarsConfig {
 	public boolean chatEmoji = true;
 	/** Message stacking: a message repeated right after itself replaces the earlier copy and shows a count, "(2)". */
 	public boolean chatStacking = true;
+	/** Enderman slayer: time left in the Voidgloom Seraph's laser phase (it can't be damaged), shown in the middle of the boss. */
+	public boolean voidgloomLasers = true;
+	public boolean voidgloomLasersOwnOnly = true;
+	public float voidgloomLasersScale = 1.5f;
+	/** The End: alert when the End Stone Protector is about to spawn, with a 20 second countdown. */
+	public boolean endProtectorAlert = true;
+
+	/** Boss stats display: your slayer boss's nametags as a panel on screen. */
+	public boolean bossTagEnabled = true;
+	public boolean bossTagBackground = true;
+	public boolean bossTagShowOwner = false;
+	public float bossTagX = -1;
+	public float bossTagY = -1;
+	public float bossTagScale = 1;
 	/** Kuudra Party Finder autokick: kick joiners under these limits. */
 	public boolean kuudraKick = false;
 	public int kuudraKickMinRuns = 0;
@@ -201,11 +221,11 @@ public class FancyBarsConfig {
 
 	public boolean customColors = false;
 
-	public int themeAccent = 0x7C8CFF;
+	public int themeAccent = 0x4D63F0;
 
-	public int themeBackground = 0x0E0F12;
+	public int themeBackground = 0x0A0D20;
 
-	public int themeText = 0xECECF1;
+	public int themeText = 0xEEF0FF;
 
 	/** See-through-ness of menu panels and cards (1 = normal). */
 	public float panelOpacity = 1;
@@ -257,6 +277,13 @@ public class FancyBarsConfig {
 	public boolean armorBackground = true;
 	public boolean armorBorder = true;
 	public boolean armorBarrier = true;
+
+	/** Gummy timer (Smoldering Polarization). */
+	public boolean gummyEnabled = true;
+	public float gummyX = -1;
+	public float gummyY = -1;
+	public float gummyScale = 1;
+	public boolean gummyBackground = true;
 
 	/** Pet display (SkyHanni). */
 	public boolean petEnabled = false;
@@ -315,7 +342,7 @@ public class FancyBarsConfig {
 	/** Use {@link #borderColor} for borders instead of the theme's. */
 	public boolean customBorder = false;
 
-	public int borderColor = 0x7C8CFF;
+	public int borderColor = 0x4D63F0;
 
 	public float borderOpacity = 0.6f;
 
@@ -487,6 +514,8 @@ public class FancyBarsConfig {
 	public boolean hideVanillaHunger = false;
 	public boolean hideVanillaArmor = false;
 	public boolean hideAbsorptionHearts = false;
+	/** Hide the potion effect list beside the inventory. */
+	public boolean hideInventoryEffects = false;
 	/** Item List (Skysoft): every SkyBlock item beside your inventory, with recipes. */
 	public boolean itemListEnabled = true;
 	/** How many columns / rows of items (0 = as many as fit). */
@@ -657,6 +686,16 @@ public class FancyBarsConfig {
 	/** Item UUID → custom name ("&" colour / format codes, "&#RRGGBB" hex colours). */
 	public java.util.Map<String, String> customItemNames = new java.util.HashMap<>();
 
+	/** Enchant glint customizer (all glints): texture, colour, strength, speed and size. */
+	public boolean glintCustom = false;
+	public String glintTexture = "vanilla";
+	public int glintColorMode = 0;
+	public int glintColor = 0x8A5CFF;
+	public float glintStrength = 1;
+	public float glintSpeed = 1;
+	public float glintSize = 1;
+	public boolean glintArmor = true;
+
 	/** Item UUID → enchantment glint forced on (true) or off (false). */
 	public java.util.Map<String, Boolean> customGlint = new java.util.HashMap<>();
 
@@ -765,11 +804,11 @@ public class FancyBarsConfig {
 
 	public boolean perfBackground = true;
 
-	public int perfBackgroundColor = 0x0E0F12;
+	public int perfBackgroundColor = 0x0A0D20;
 
 	public float perfBackgroundOpacity = 0.88f;
 
-	public int perfTextColor = 0xECECF1;
+	public int perfTextColor = 0xEEF0FF;
 
 	public float perfX = -1;
 
@@ -788,11 +827,11 @@ public class FancyBarsConfig {
 
 	public boolean clockBackground = true;
 
-	public int clockBackgroundColor = 0x0E0F12;
+	public int clockBackgroundColor = 0x0A0D20;
 
 	public float clockBackgroundOpacity = 0.88f;
 
-	public int clockTextColor = 0xECECF1;
+	public int clockTextColor = 0xEEF0FF;
 
 	public float clockX = -1;
 
